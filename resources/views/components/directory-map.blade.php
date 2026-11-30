@@ -56,10 +56,10 @@
                     if (business.lat && business.lng) {
                         let marker = L.marker([business.lat, business.lng]);
                         marker.bindPopup(`
-                            <div class="p-2 font-sans">
-                                <h4 class="font-bold text-ink text-sm mb-1">${business.name}</h4>
-                                <p class="text-xs text-gray-600 mb-2">${business.address}</p>
-                                <a href="${business.url}" class="text-xs text-city-accent hover:underline">View Profile &rarr;</a>
+                            <div class="p-2.5 font-sans min-w-[180px]">
+                                <h4 class="font-bold text-ink text-sm mb-1 leading-snug">${business.name}</h4>
+                                <p class="text-xs text-gray-500 mb-2.5 leading-relaxed">${business.address || 'Ujjain, MP'}</p>
+                                <a href="${business.url}" style="background-color: #FE3813; color: #ffffff; display: inline-block; padding: 5px 12px; border-radius: 8px; font-weight: 700; font-size: 11px; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">View Business &rarr;</a>
                             </div>
                         `);
                         

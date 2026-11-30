@@ -3,42 +3,64 @@
 namespace App\Livewire;
 
 use App\Models\Business;
+use App\Models\Category;
+use App\Models\Neighborhood;
+use App\Models\User;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class RegisterBusiness extends Component
 {
-    use \Livewire\WithFileUploads;
+    use WithFileUploads;
 
     public $name = '';
+
     public $description = '';
+
     public $address = '';
+
     public $lat = null;
+
     public $lng = null;
+
     public $phone = '';
+
     public $website = '';
+
     public $honeypot = '';
+
     public $success = false;
 
     // Media
     public $logo;
+
     public $cover;
+
     public $gallery = [];
 
     // New relationships
     public $category_ids = [];
+
     public $neighborhood_ids = [];
 
     public function mount()
     {
-        // Set default coordinates for Indore
-        $this->lat = 22.7196;
-        $this->lng = 75.8577;
+        // Set default coordinates for Ujjain
+        $this->lat = 23.1765;
+        $this->lng = 75.7885;
     }
 
     public $user_name = '';
+
     public $user_email = '';
+
     public $user_password = '';
+
     public $user_password_confirmation = '';
 
     public function rules()
@@ -63,7 +85,7 @@ class RegisterBusiness extends Component
         if (auth()->guest()) {
             $rules['user_name'] = ['required', 'string', 'max:255'];
             $rules['user_email'] = ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:\App\Models\User,email'];
-            $rules['user_password'] = ['required', 'confirmed', \Illuminate\Validation\Rules\Password::defaults()];
+            $rules['user_password'] = ['required', 'confirmed', Password::defaults()];
         }
 
         return $rules;
@@ -87,20 +109,20 @@ class RegisterBusiness extends Component
         $owner_id = auth()->id();
 
         if (auth()->guest()) {
-            $user = \App\Models\User::create([
+            $user = User::create([
                 'name' => $this->user_name,
                 'email' => $this->user_email,
-                'password' => \Illuminate\Support\Facades\Hash::make($this->user_password),
+                'password' => Hash::make($this->user_password),
             ]);
 
-            event(new \Illuminate\Auth\Events\Registered($user));
+            event(new Registered($user));
             auth()->login($user);
             $owner_id = $user->id;
         }
 
         $business = Business::create([
             'name' => $this->name,
-            'slug' => Str::slug($this->name).'-'.uniqid(),
+            'slug' => Str::slug($this->name),
             'description' => $this->description,
             'address' => $this->address,
             'lat' => $this->lat,
@@ -130,16 +152,16 @@ class RegisterBusiness extends Component
         $this->reset(['name', 'description', 'address', 'lat', 'lng', 'phone', 'website', 'category_ids', 'neighborhood_ids', 'honeypot', 'logo', 'cover', 'gallery', 'user_name', 'user_email', 'user_password', 'user_password_confirmation']);
     }
 
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function availableCategories()
     {
-        return \App\Models\Category::orderBy('name')->get();
+        return Category::orderBy('name')->get();
     }
 
-    #[\Livewire\Attributes\Computed]
+    #[Computed]
     public function availableNeighborhoods()
     {
-        return \App\Models\Neighborhood::orderBy('name')->get();
+        return Neighborhood::orderBy('name')->get();
     }
 
     // Absorb extraneous JS Proxy calls from browser extensions trying to serialize $wire
