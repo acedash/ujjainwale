@@ -48,8 +48,8 @@
             <!-- 2. Main Story Content: Title & Matter (Lowered & centered with generous space) -->
             <div class="my-auto py-4 sm:py-6 md:py-8">
                 <!-- Title -->
-                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] lg:leading-[1.6] tracking-normal group-hover:text-[#FE3813] transition-colors duration-300 line-clamp-3">
-                    <a href="{{ $url }}" {!! $target !!} class="block">
+                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] lg:leading-[1.6] tracking-normal group-hover:text-gray-100 transition-colors duration-300 line-clamp-3">
+                    <a href="{{ $url }}" {!! $target !!} class="block hover:text-white">
                         {{ $title }}
                     </a>
                 </h2>
@@ -63,7 +63,7 @@
             <!-- 3. Footer: Source/Date + Read Button at Bottom -->
             <div class="flex items-center justify-between pt-4 border-t border-white/10">
                 <div class="flex items-center gap-2 font-sans text-[11px] font-medium text-gray-400">
-                    <span class="text-red-400 font-bold">{{ $authorOrSource }}</span>
+                    <span class="text-gray-300 font-bold">{{ $authorOrSource }}</span>
                     <span>&bull;</span>
                     <span>{{ $date }}</span>
                 </div>
@@ -110,8 +110,8 @@
             @if($categoryName)
                 <span class="text-city-accent font-sans font-bold text-sm tracking-widest uppercase mb-4 block">{{ $categoryName }}</span>
             @endif
-            <h2 class="font-display font-black text-4xl lg:text-5xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] mb-6 line-clamp-3 group-hover:text-city-accent transition-colors">
-                <a href="{{ $url }}" {!! $target !!} class="block">{{ $title }}</a>
+            <h2 class="font-display font-black text-4xl lg:text-5xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] mb-6 line-clamp-3 group-hover:text-gray-100 transition-colors">
+                <a href="{{ $url }}" {!! $target !!} class="block hover:text-white">{{ $title }}</a>
             </h2>
             <p class="font-sans text-lg text-gray-200 mb-6 line-clamp-2 font-light">{{ $excerpt }}</p>
         </div>
