@@ -35,7 +35,7 @@
                 @else
                     <span class="inline-flex items-center gap-1.5 bg-[#FE3813]/20 text-red-300 border border-[#FE3813]/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
-                        Editorial Blog &middot; सम्पादकीय
+                        Editorial Story &middot; सम्पादकीय
                     </span>
                     @if($categoryName)
                         <span class="text-white/80 text-[10px] font-sans font-bold uppercase tracking-wider bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10">

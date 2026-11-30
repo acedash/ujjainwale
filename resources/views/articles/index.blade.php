@@ -1,9 +1,9 @@
-<x-app-layout title="Blog">
+<x-app-layout title="Stories">
     <!-- Header -->
     <div class="bg-paper border-b border-newsprint py-12 md:py-16 px-6">
         <div class="max-w-7xl mx-auto text-center">
-            <span class="text-amber-800 font-sans font-bold text-xs tracking-widest uppercase mb-3 inline-flex items-center gap-1.5 bg-amber-50 px-3.5 py-1 rounded-full border border-amber-200">Ujjain Journal &amp; Stories</span>
-            <h1 class="font-display font-black text-4xl md:text-6xl text-ink tracking-tight mb-4">Blog</h1>
+            <span class="text-[#FE3813] font-sans font-bold text-xs tracking-widest uppercase mb-3 inline-flex items-center gap-1.5 bg-red-50 px-3.5 py-1 rounded-full border border-red-200/80">Ujjain Journal &amp; Stories</span>
+            <h1 class="font-display font-black text-4xl md:text-6xl text-ink tracking-tight mb-4">Stories</h1>
             <p class="font-sans text-gray-500 max-w-xl mx-auto text-base md:text-lg">
                 Explore local stories, cultural reflections, in-depth reports, and the pulse of Ujjain.
             </p>
@@ -21,7 +21,7 @@
                 </a>
                 @foreach($categories as $category)
                     <a href="{{ route('blog', array_merge(request()->except('page'), ['category' => $category->slug])) }}" 
-                       class="px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider font-bold transition-colors whitespace-nowrap {{ request('category') === $category->slug ? 'bg-city-accent text-midnight' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                       class="px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider font-bold transition-colors whitespace-nowrap {{ request('category') === $category->slug ? 'bg-[#FE3813] text-white shadow-xs' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
                         {{ $category->name }}
                     </a>
                 @endforeach
@@ -74,7 +74,7 @@
                     @endif
                 </p>
                 @if(request('search') || request('category'))
-                    <a href="{{ route('blog') }}" class="inline-flex items-center px-4 py-2 bg-ink text-white rounded-lg text-xs font-sans font-bold uppercase tracking-wider hover:bg-city-accent hover:text-midnight transition-colors">
+                    <a href="{{ route('blog') }}" class="inline-flex items-center px-4 py-2 bg-ink text-white rounded-lg text-xs font-sans font-bold uppercase tracking-wider hover:bg-[#FE3813] hover:text-white transition-colors">
                         Clear all filters
                     </a>
                 @endif

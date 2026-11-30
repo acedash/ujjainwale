@@ -68,7 +68,7 @@
                         </div>
                     </div>
 
-                    <a href="{{ route('blog') }}" class="py-2 transition-all relative {{ request()->routeIs('blog') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Blog</a>
+                    <a href="{{ route('blog') }}" class="py-2 transition-all relative {{ request()->routeIs('blog') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Stories</a>
 
                     <a href="{{ route('directory') }}" class="py-2 transition-all relative {{ request()->routeIs('directory*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Businesses</a>
 
@@ -197,7 +197,7 @@
                     </span>
                 </div>
                 <a href="{{ route('home') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('home') ? 'font-bold text-[#FE3813]' : '' }}">Home</a>
-                <a href="{{ route('blog') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('blog') ? 'font-bold text-[#FE3813]' : '' }}">Blog</a>
+                <a href="{{ route('blog') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('blog') ? 'font-bold text-[#FE3813]' : '' }}">Stories</a>
                 <button type="button" @click="mobileMenuOpen = false; $dispatch('open-search')" class="text-left text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 flex items-center justify-between">
                     <span>Search</span>
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>

@@ -16,7 +16,7 @@ class BlogPageTest extends TestCase
         $response = $this->get('/blog');
 
         $response->assertStatus(200);
-        $response->assertSee('Blog');
+        $response->assertSee('Stories');
     }
 
     public function test_blog_page_displays_published_articles(): void
