@@ -141,9 +141,9 @@
                             <a href="{{ route('directory.show', $business->slug) }}" class="flex-shrink-0 block relative">
                                 <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-gray-50 border border-gray-100 relative shadow-2xs">
                                     @if($business->hasMedia('cover'))
-                                        <img src="{{ $business->getFirstMediaUrl('cover') }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="{{ $business->name }}">
+                                        <img src="{{ $business->getFirstMediaUrl('cover') }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="{{ $business->name }}" onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }">
                                     @elseif($business->hasMedia('logo'))
-                                        <img src="{{ $business->getFirstMediaUrl('logo') }}" class="w-full h-full object-contain p-2" alt="{{ $business->name }}">
+                                        <img src="{{ $business->getFirstMediaUrl('logo') }}" class="w-full h-full object-contain p-2" alt="{{ $business->name }}" onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }">
                                     @else
                                         <div class="w-full h-full bg-gradient-to-br from-slate-100 to-gray-200 flex items-center justify-center text-gray-500 font-extrabold text-2xl">
                                             {{ strtoupper(substr($business->name, 0, 2)) }}

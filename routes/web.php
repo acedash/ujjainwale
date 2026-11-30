@@ -53,4 +53,14 @@ Route::middleware('auth')->group(function () {
 // Placed below to prevent capturing /directory/register as a business slug
 Route::get('/directory/{business:slug}', [BusinessController::class, 'show'])->name('directory.show');
 
+// Shared hosting / local fallback storage route
+Route::get('/storage/app/public/{path}', function (string $path) {
+    $fullPath = storage_path('app/public/'.$path);
+    if (! file_exists($fullPath)) {
+        abort(404);
+    }
+
+    return response()->file($fullPath);
+})->where('path', '.*');
+
 require __DIR__.'/auth.php';
