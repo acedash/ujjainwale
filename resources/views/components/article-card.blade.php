@@ -48,7 +48,7 @@
             <!-- 2. Main Story Content: Title & Matter (Lowered & centered with generous space) -->
             <div class="my-auto py-4 sm:py-6 md:py-8">
                 <!-- Title -->
-                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-tight sm:leading-snug tracking-tight group-hover:text-amber-400 transition-colors duration-300 line-clamp-3">
+                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] lg:leading-[1.6] tracking-normal group-hover:text-amber-400 transition-colors duration-300 line-clamp-3">
                     <a href="{{ $url }}" {!! $target !!} class="block">
                         {{ $title }}
                     </a>
@@ -110,7 +110,7 @@
             @if($categoryName)
                 <span class="text-city-accent font-sans font-bold text-sm tracking-widest uppercase mb-4 block">{{ $categoryName }}</span>
             @endif
-            <h2 class="font-display font-black text-4xl lg:text-5xl text-white leading-tight mb-6 line-clamp-3 group-hover:text-city-accent transition-colors">
+            <h2 class="font-display font-black text-4xl lg:text-5xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] mb-6 line-clamp-3 group-hover:text-city-accent transition-colors">
                 <a href="{{ $url }}" {!! $target !!} class="block">{{ $title }}</a>
             </h2>
             <p class="font-sans text-lg text-gray-200 mb-6 line-clamp-2 font-light">{{ $excerpt }}</p>
