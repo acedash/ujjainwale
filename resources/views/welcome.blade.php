@@ -67,9 +67,9 @@
                 </div>
 
                 @if($carouselCount > 1)
-                    <!-- Bottom Carousel Navigation Bar (Always Visible, Arrows at Bottom) -->
-                    <div class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 z-20 bg-black/60 hover:bg-black/80 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/20 shadow-2xl transition-all">
-                        <!-- Previous Slide Arrow (Always Visible) -->
+                    <!-- Bottom Carousel Navigation Bar (Positioned on Image, Never Overlaps Read Button) -->
+                    <div class="absolute top-44 sm:top-52 md:top-auto md:bottom-6 right-4 sm:right-6 md:right-8 lg:right-10 flex items-center gap-2 sm:gap-3 z-20 bg-black/60 hover:bg-black/80 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/20 shadow-2xl transition-all">
+                        <!-- Previous Slide Arrow -->
                         <button @click="activeSlide = activeSlide === 1 ? totalSlides : activeSlide - 1" 
                                 aria-label="Previous Slide"
                                 class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white transition-all shadow-sm">
@@ -86,7 +86,7 @@
                             @endfor
                         </div>
 
-                        <!-- Next Slide Arrow (Always Visible) -->
+                        <!-- Next Slide Arrow -->
                         <button @click="activeSlide = activeSlide === totalSlides ? 1 : activeSlide + 1" 
                                 aria-label="Next Slide"
                                 class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white transition-all shadow-sm">
