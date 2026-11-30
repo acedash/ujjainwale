@@ -12,15 +12,11 @@
 <footer class="border-t border-dark-accent py-12 bg-midnight text-white">
     <div class="max-w-7xl mx-auto px-8 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-3 p-2 pr-4 bg-white rounded-2xl shadow-md border border-amber-300/40 mb-4 group hover:shadow-lg transition-all" aria-label="Ujjain Wale Home">
+            <a href="{{ route('home') }}" class="inline-flex items-center p-2.5 px-4 bg-white rounded-2xl shadow-md border border-amber-300/40 mb-4 group hover:shadow-lg transition-all" aria-label="Ujjain Wale Home">
                 <img src="{{ asset('images/ujjain-wale.jpeg') }}" 
-                     alt="Ujjain Wale Logo" 
+                     alt="Ujjain 734" 
                      onerror="if(!this.src.includes('/public/')){ this.src = this.src.replace('/images/', '/public/images/'); }"
-                     class="h-12 w-auto rounded-xl object-contain group-hover:scale-105 transition-transform">
-                <div class="flex flex-col">
-                    <span class="font-display font-black text-lg text-ink tracking-tight uppercase leading-none">Ujjain<span class="text-amber-600">Wale</span></span>
-                    <span class="text-[9px] font-sans font-bold tracking-widest text-gray-500 uppercase mt-0.5">The City Journal</span>
-                </div>
+                     class="h-12 md:h-14 w-auto rounded-xl object-contain group-hover:scale-105 transition-transform">
             </a>
             <p class="font-sans text-sm text-gray-400">The premier local news and business directory for the city.</p>
         </div>
