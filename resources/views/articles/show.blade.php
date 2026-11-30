@@ -10,7 +10,7 @@
                     class="text-amber-800 font-sans font-bold text-xs tracking-widest uppercase mb-4 inline-flex items-center gap-1.5 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">{{ $article->categories->first()->name }}</span>
             @endif
 
-            <h1 class="font-display font-black text-5xl md:text-7xl text-ink leading-[1.1] mb-6">
+            <h1 class="font-display font-black text-4xl sm:text-5xl md:text-6xl text-ink leading-snug sm:leading-relaxed md:leading-[1.4] lg:leading-[1.45] tracking-normal mb-6">
                 {{ $article->title }}
             </h1>
 

@@ -1,7 +1,7 @@
 <x-app-layout>
     <article class="w-full bg-gray-50 min-h-screen pb-24">
         <!-- Hero Section -->
-        <header class="relative w-full h-[50vh] min-h-[350px] max-h-[500px] flex items-end justify-center pb-24 md:pb-32">
+        <header class="relative w-full min-h-[400px] md:min-h-[480px] py-16 md:py-24 flex items-center justify-center">
             @if($headline->thumbnail_url)
                 <div class="absolute inset-0 z-0">
                     <img src="{{ $headline->thumbnail_url }}" alt="{{ $headline->title }}" class="w-full h-full object-cover">
@@ -18,7 +18,7 @@
                     Aggregated Briefing
                 </span>
                 
-                <h1 class="font-display font-black text-3xl md:text-5xl text-white leading-tight mb-5 drop-shadow-lg">
+                <h1 class="font-display font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white leading-snug sm:leading-relaxed md:leading-[1.5] lg:leading-[1.55] tracking-normal mb-5 drop-shadow-lg">
                     {{ $headline->title }}
                 </h1>
 
