@@ -72,7 +72,7 @@
                         <!-- Previous Slide Arrow -->
                         <button @click="activeSlide = activeSlide === 1 ? totalSlides : activeSlide - 1" 
                                 aria-label="Previous Slide"
-                                class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white transition-all shadow-sm">
+                                class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-[#FE3813] hover:text-white text-white transition-all shadow-sm">
                             <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                         </button>
 
@@ -81,7 +81,7 @@
                             @for($i = 1; $i <= $carouselCount; $i++)
                                 <button @click="activeSlide = {{ $i }}" 
                                         aria-label="Go to slide {{ $i }}"
-                                        :class="{'w-6 sm:w-8 bg-amber-400': activeSlide === {{ $i }}, 'w-2 bg-white/40 hover:bg-white/70': activeSlide !== {{ $i }}}"
+                                        :class="{'w-6 sm:w-8 bg-[#FE3813]': activeSlide === {{ $i }}, 'w-2 bg-white/40 hover:bg-white/70': activeSlide !== {{ $i }}}"
                                         class="h-2 rounded-full transition-all duration-300"></button>
                             @endfor
                         </div>
@@ -89,7 +89,7 @@
                         <!-- Next Slide Arrow -->
                         <button @click="activeSlide = activeSlide === totalSlides ? 1 : activeSlide + 1" 
                                 aria-label="Next Slide"
-                                class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white transition-all shadow-sm">
+                                class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-[#FE3813] hover:text-white text-white transition-all shadow-sm">
                             <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                         </button>
                     </div>
@@ -218,7 +218,7 @@
                                                             </div>
                                                         @endif
                                                         @if($billboardAd->cta_url && $billboardAd->cta_text)
-                                                            <a href="{{ $billboardAd->cta_url }}" class="w-full sm:w-auto text-center bg-city-accent hover:bg-yellow-300 text-ink font-black px-6 py-3 rounded-full border border-yellow-300 shadow-md transition-all text-xs tracking-wider uppercase font-sans hover:scale-105">
+                                                            <a href="{{ $billboardAd->cta_url }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-6 py-3 rounded-full shadow-md shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:scale-105">
                                                                 {{ $billboardAd->cta_text }} &rarr;
                                                             </a>
                                                         @endif
@@ -236,7 +236,7 @@
                                 <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20 bg-black/50 backdrop-blur-xs px-3 py-1.5 rounded-full border border-white/10">
                                     @foreach($billboardAds as $index => $billboardAd)
                                         <button @click="activeSlide = {{ $index }}" 
-                                                :class="activeSlide === {{ $index }} ? 'w-6 bg-city-accent' : 'w-2 bg-white/60 hover:bg-white'" 
+                                                :class="activeSlide === {{ $index }} ? 'w-6 bg-[#FE3813]' : 'w-2 bg-white/60 hover:bg-white'" 
                                                 class="h-2 rounded-full transition-all duration-300"
                                                 aria-label="Slide {{ $index + 1 }}"></button>
                                     @endforeach
@@ -313,7 +313,7 @@
                                             </div>
                                         @endif
                                         @if($singleAd->cta_url && $singleAd->cta_text)
-                                            <a href="{{ $singleAd->cta_url }}" class="w-full sm:w-auto text-center bg-city-accent hover:bg-yellow-300 text-ink font-black px-6 py-3 rounded-full border border-yellow-300 shadow-md transition-all text-xs tracking-wider uppercase font-sans hover:scale-105">
+                                            <a href="{{ $singleAd->cta_url }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-6 py-3 rounded-full shadow-md shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:scale-105">
                                                 {{ $singleAd->cta_text }} &rarr;
                                             </a>
                                         @endif
@@ -871,7 +871,7 @@
             </div>
 
             <div class="max-w-4xl mb-10 relative z-10">
-                <span class="inline-flex items-center gap-2 bg-city-accent border border-yellow-400 text-ink px-4 py-1.5 rounded-full text-xs font-sans font-black tracking-widest uppercase mb-3 shadow-sm">
+                <span class="inline-flex items-center gap-2 bg-[#FE3813]/10 border border-[#FE3813]/25 text-[#FE3813] px-4 py-1.5 rounded-full text-xs font-sans font-black tracking-widest uppercase mb-3 shadow-sm">
                     <span>★</span> Ujjain Business Directory &middot; स्थानीय डायरेक्टरी
                 </span>
                 <h2 class="font-display font-black text-3xl md:text-5xl text-ink tracking-tight uppercase leading-none mb-3">
@@ -884,19 +884,19 @@
 
             <!-- Quick Category Tags -->
             <div class="flex flex-wrap gap-2 mb-10 relative z-10">
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-city-accent text-ink border border-yellow-300 font-sans text-xs font-bold transition-all shadow-sm">
+                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
                     🛕 Temples &amp; Pandits
                 </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-city-accent text-ink border border-yellow-300 font-sans text-xs font-bold transition-all shadow-sm">
+                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
                     🏨 Hotels &amp; Dharamshala
                 </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-city-accent text-ink border border-yellow-300 font-sans text-xs font-bold transition-all shadow-sm">
+                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
                     🍽️ Sweets &amp; Restaurants
                 </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-city-accent text-ink border border-yellow-300 font-sans text-xs font-bold transition-all shadow-sm">
+                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
                     🏥 Hospitals &amp; Clinics
                 </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-city-accent text-ink border border-yellow-300 font-sans text-xs font-bold transition-all shadow-sm">
+                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
                     🚗 Cabs &amp; Transport
                 </a>
             </div>
@@ -937,9 +937,9 @@
             @endif
 
             <!-- Direct Links / CTAs -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t-2 border-yellow-300/80 relative z-10">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t-2 border-slate-200/80 relative z-10">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-city-accent flex items-center justify-center font-bold text-ink text-lg border border-yellow-400">
+                    <div class="w-10 h-10 rounded-full bg-[#FE3813]/15 text-[#FE3813] flex items-center justify-center font-bold text-lg border border-[#FE3813]/30">
                         📍
                     </div>
                     <div>
@@ -952,7 +952,7 @@
                     <a href="{{ route('directory') }}" class="w-full sm:w-auto text-center bg-ink hover:bg-gray-800 text-white font-black px-6 py-3 rounded-full shadow-sm transition-all text-xs tracking-wider uppercase font-sans">
                         Browse All Businesses &rarr;
                     </a>
-                    <a href="{{ route('directory.register') }}" class="w-full sm:w-auto text-center bg-city-accent hover:bg-yellow-300 text-ink font-black px-6 py-3 rounded-full border border-yellow-400 shadow-sm transition-all text-xs tracking-wider uppercase font-sans hover:shadow">
+                    <a href="{{ route('directory.register') }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-6 py-3 rounded-full shadow-md shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:shadow-lg hover:-translate-y-0.5">
                         + List Business Free
                     </a>
                 </div>

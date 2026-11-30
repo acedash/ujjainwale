@@ -28,13 +28,13 @@
                         Live &middot; {{ $authorOrSource }}
                     </span>
                     @if($categoryName)
-                        <span class="inline-flex items-center bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-wider">
+                        <span class="inline-flex items-center bg-[#FE3813]/20 text-red-300 border border-[#FE3813]/30 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-wider">
                             {{ $categoryName }}
                         </span>
                     @endif
                 @else
-                    <span class="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                    <span class="inline-flex items-center gap-1.5 bg-[#FE3813]/20 text-red-300 border border-[#FE3813]/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
                         Editorial Blog &middot; सम्पादकीय
                     </span>
                     @if($categoryName)
@@ -48,7 +48,7 @@
             <!-- 2. Main Story Content: Title & Matter (Lowered & centered with generous space) -->
             <div class="my-auto py-4 sm:py-6 md:py-8">
                 <!-- Title -->
-                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] lg:leading-[1.6] tracking-normal group-hover:text-amber-400 transition-colors duration-300 line-clamp-3">
+                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-snug sm:leading-relaxed md:leading-[1.55] lg:leading-[1.6] tracking-normal group-hover:text-[#FE3813] transition-colors duration-300 line-clamp-3">
                     <a href="{{ $url }}" {!! $target !!} class="block">
                         {{ $title }}
                     </a>
@@ -63,12 +63,12 @@
             <!-- 3. Footer: Source/Date + Read Button at Bottom -->
             <div class="flex items-center justify-between pt-4 border-t border-white/10">
                 <div class="flex items-center gap-2 font-sans text-[11px] font-medium text-gray-400">
-                    <span class="text-amber-400 font-bold">{{ $authorOrSource }}</span>
+                    <span class="text-red-400 font-bold">{{ $authorOrSource }}</span>
                     <span>&bull;</span>
                     <span>{{ $date }}</span>
                 </div>
                 
-                <a href="{{ $url }}" {!! $target !!} class="inline-flex items-center gap-1.5 font-sans font-bold text-xs uppercase tracking-wider text-amber-400 hover:text-amber-300 transition-colors">
+                <a href="{{ $url }}" {!! $target !!} class="inline-flex items-center gap-1.5 font-sans font-bold text-xs uppercase tracking-wider text-[#FE3813] hover:text-red-400 transition-colors">
                     <span>{{ $isExternal ? 'Read News' : 'Read Article' }}</span>
                     <svg class="w-4 h-4 group-hover:translate-x-1.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                 </a>
@@ -145,7 +145,7 @@
             @endif
             
             <h3 class="font-sans font-bold text-xl lg:text-2xl text-ink leading-tight mb-3 tracking-tight">
-                <a href="{{ $url }}" {!! $target !!} class="hover:text-amber-800 transition-colors">{{ $title }}</a>
+                <a href="{{ $url }}" {!! $target !!} class="hover:text-city-accent transition-colors">{{ $title }}</a>
             </h3>
             
             <p class="font-sans text-sm text-gray-600 line-clamp-3 mb-4 font-light leading-relaxed">{{ $excerpt }}</p>

@@ -25,7 +25,7 @@
             <div class="flex items-center justify-end gap-5 lg:gap-7 relative z-50">
                 <!-- Desktop Nav -->
                 <nav class="hidden md:flex items-center space-x-4 lg:space-x-6 font-sans font-bold text-xs uppercase tracking-widest">
-                    <a href="{{ route('home') }}" class="py-2 transition-all relative {{ request()->routeIs('home') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-city-accent after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Home</a>
+                    <a href="{{ route('home') }}" class="py-2 transition-all relative {{ request()->routeIs('home') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Home</a>
 
                     <!-- Categories Dropdown (News) -->
                     <div x-data="{ open: false }" @mouseleave="open = false" class="relative">
@@ -45,7 +45,7 @@
                             <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-gray-100 p-2 flex flex-col gap-0.5 relative z-50">
                                 @foreach($newsCategories as $category)
                                     <a href="{{ route('categories.show', $category) }}" 
-                                       class="px-3.5 py-2.5 hover:bg-amber-50 hover:text-amber-950 text-gray-800 text-[13.5px] font-sans font-medium rounded-xl transition-all flex items-center justify-between group/cat">
+                                       class="px-3.5 py-2.5 hover:bg-red-50 hover:text-red-950 text-gray-800 text-[13.5px] font-sans font-medium rounded-xl transition-all flex items-center justify-between group/cat">
                                         <span class="leading-normal">{{ $category->name }}</span>
                                         @if($category->slug === 'ujjain-news')
                                             <span class="inline-flex items-center gap-1 bg-red-50 text-red-600 border border-red-200/80 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs shrink-0">
@@ -53,13 +53,13 @@
                                                 Live
                                             </span>
                                         @else
-                                            <svg class="w-3.5 h-3.5 text-gray-300 group-hover/cat:text-amber-600 group-hover/cat:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                                            <svg class="w-3.5 h-3.5 text-gray-300 group-hover/cat:text-[#FE3813] group-hover/cat:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                                         @endif
                                     </a>
                                 @endforeach
 
                                 <div class="pt-1.5 mt-1 border-t border-gray-100">
-                                    <a href="{{ route('external.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-700 hover:text-amber-950 hover:bg-amber-50/70 transition-colors flex items-center justify-between">
+                                    <a href="{{ route('external.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#FE3813] hover:text-red-950 hover:bg-red-50/70 transition-colors flex items-center justify-between">
                                         <span>सभी समाचार (All News)</span>
                                         <span>&rarr;</span>
                                     </a>
@@ -68,9 +68,9 @@
                         </div>
                     </div>
 
-                    <a href="{{ route('blog') }}" class="py-2 transition-all relative {{ request()->routeIs('blog') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-city-accent after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Blog</a>
+                    <a href="{{ route('blog') }}" class="py-2 transition-all relative {{ request()->routeIs('blog') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Blog</a>
 
-                    <a href="{{ route('directory') }}" class="py-2 transition-all relative {{ request()->routeIs('directory*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-city-accent after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Businesses</a>
+                    <a href="{{ route('directory') }}" class="py-2 transition-all relative {{ request()->routeIs('directory*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Businesses</a>
 
                     <a href="{{ route('home') }}#trending" class="py-2 text-gray-700 hover:text-ink transition-colors">Trending</a>
                     
@@ -88,7 +88,7 @@
                 <!-- Action buttons -->
                 <div class="flex items-center space-x-3.5">
                     <!-- CTA Button -->
-                    <a href="{{ route('directory.register') }}" class="hidden md:inline-flex items-center gap-1.5 bg-city-accent hover:bg-yellow-300 text-ink font-black px-4 py-2 rounded-full border border-yellow-300 shadow-sm transition-all text-xs tracking-wider uppercase font-sans hover:shadow-md hover:-translate-y-0.5">
+                    <a href="{{ route('directory.register') }}" class="hidden md:inline-flex items-center gap-1.5 bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-4 py-2 rounded-full shadow-sm shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:shadow-md hover:shadow-red-500/35 hover:-translate-y-0.5">
                         + List Business
                     </a>
                     
@@ -122,26 +122,26 @@
                         {{ $weather['temp'] ?? 26 }}°C {{ $weather['city'] ?? 'Indore' }}
                     </span>
                 </div>
-                <a href="{{ route('home') }}" class="text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('home') ? 'font-bold text-amber-700' : '' }}">Home</a>
-                <a href="{{ route('blog') }}" class="text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('blog') ? 'font-bold text-amber-700' : '' }}">Blog</a>
-                <button type="button" @click="mobileMenuOpen = false; $dispatch('open-search')" class="text-left text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2 flex items-center justify-between">
+                <a href="{{ route('home') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('home') ? 'font-bold text-[#FE3813]' : '' }}">Home</a>
+                <a href="{{ route('blog') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('blog') ? 'font-bold text-[#FE3813]' : '' }}">Blog</a>
+                <button type="button" @click="mobileMenuOpen = false; $dispatch('open-search')" class="text-left text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 flex items-center justify-between">
                     <span>Search</span>
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </button>
-                <a href="{{ route('home') }}#trending" class="text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2">Trending</a>
-                <a href="{{ route('directory') }}" class="text-directory-blue hover:opacity-80 transition-opacity text-lg border-b border-newsprint pb-2 {{ request()->routeIs('directory*') ? 'font-bold' : '' }}">Businesses</a>
+                <a href="{{ route('home') }}#trending" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2">Trending</a>
+                <a href="{{ route('directory') }}" class="text-directory-blue hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('directory*') ? 'font-bold' : '' }}">Businesses</a>
                 
                 @auth
                     @if(auth()->user()->hasRole(['Admin', 'Editor', 'Author']))
-                        <a href="{{ url('/portal') }}" class="text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2">Staff Panel</a>
+                        <a href="{{ url('/portal') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2">Staff Panel</a>
                     @else
-                        <a href="{{ route('dashboard') }}" class="text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2">My Profile</a>
+                        <a href="{{ route('dashboard') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2">My Profile</a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="text-ink hover:text-amber-700 transition-colors text-lg border-b border-newsprint pb-2">Log In</a>
+                    <a href="{{ route('login') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2">Log In</a>
                 @endauth
                 
-                <a href="{{ route('directory.register') }}" class="bg-city-accent text-ink text-center px-4 py-3 rounded-lg hover:bg-yellow-300 border border-yellow-300 transition-colors shadow-sm font-black tracking-widest uppercase text-sm mt-4">
+                <a href="{{ route('directory.register') }}" class="bg-[#FE3813] text-white text-center px-4 py-3 rounded-xl hover:bg-[#E02E0D] transition-colors shadow-md shadow-red-500/25 font-black tracking-widest uppercase text-sm mt-4">
                     + List Your Business
                 </a>
             </nav>

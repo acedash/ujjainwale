@@ -12,7 +12,7 @@
 <footer class="border-t border-dark-accent py-12 bg-midnight text-white">
     <div class="max-w-7xl mx-auto px-8 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
-            <a href="{{ route('home') }}" class="inline-flex items-center p-2.5 px-4 bg-white rounded-2xl shadow-md border border-amber-300/40 mb-4 group hover:shadow-lg transition-all" aria-label="Ujjain Wale Home">
+            <a href="{{ route('home') }}" class="inline-flex items-center p-2.5 px-4 bg-white rounded-2xl shadow-md border border-slate-200 mb-4 group hover:shadow-lg transition-all" aria-label="Ujjain Wale Home">
                 <img src="{{ asset('images/ujjain-wale.jpeg') }}" 
                      alt="Ujjain 734" 
                      onerror="if(!this.src.includes('/public/')){ this.src = this.src.replace('/images/', '/public/images/'); }"
