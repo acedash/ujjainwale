@@ -1,4 +1,4 @@
-<div class="w-full max-w-[1600px] mx-auto flex flex-col md:flex-row min-h-[calc(100vh-73px)] relative bg-white border-x border-gray-200/80 font-sans">
+<div class="w-full max-w-[1600px] mx-auto flex flex-col md:flex-row md:h-[calc(100vh-100px)] md:overflow-hidden relative bg-white border-x border-gray-200/80 font-sans">
     
     <!-- Mobile Map/List Toggle Floating Button -->
     <div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
@@ -14,10 +14,10 @@
     </div>
 
     <!-- Left Column: Filters and Business List -->
-    <div class="w-full md:w-[460px] lg:w-[500px] xl:w-[540px] flex-shrink-0 flex flex-col bg-white border-r border-gray-200/80 {{ $showMapOnMobile ? 'hidden md:flex' : 'flex' }}">
+    <div class="w-full md:w-[460px] lg:w-[500px] xl:w-[540px] flex-shrink-0 flex flex-col md:h-full bg-white border-r border-gray-200/80 {{ $showMapOnMobile ? 'hidden md:flex' : 'flex' }}">
         
-        <!-- Filters Header (Sticky) -->
-        <div class="p-5 sm:p-6 border-b border-gray-200/80 sticky top-[73px] z-20 bg-white/95 backdrop-blur-md">
+        <!-- Filters Header (Static Top Header inside Column) -->
+        <div class="p-5 sm:p-6 border-b border-gray-200/80 bg-white flex-shrink-0 z-10 shadow-2xs">
             
             <!-- Top Row: Title, Counter & Add Business -->
             <div class="flex items-center justify-between gap-3 mb-4">
@@ -252,7 +252,7 @@
     </div>
 
     <!-- Right Column: Interactive Map -->
-    <div class="flex-grow h-[calc(100vh-73px)] sticky top-[73px] {{ $showMapOnMobile ? 'block' : 'hidden md:block' }} bg-gray-100">
+    <div class="flex-grow md:h-full {{ $showMapOnMobile ? 'block h-[calc(100vh-140px)]' : 'hidden md:block' }} bg-gray-100 relative">
         <x-directory-map :initial-markers="$mapBusinesses" />
     </div>
 

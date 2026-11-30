@@ -21,7 +21,7 @@
     <div class="bg-gray-50/70 min-h-screen pb-24 font-sans" x-data="{ lightbox: false, lightboxSrc: '' }">
         
         <!-- Breadcrumbs Navigation -->
-        <nav class="bg-white border-b border-gray-100 py-3.5 sticky top-[73px] z-20 backdrop-blur-md bg-white/95">
+        <nav class="bg-white border-b border-gray-100 py-3.5">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <ol class="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500">
                     <li>
@@ -478,11 +478,11 @@
                     </div>
                 </div>
 
-                <!-- Right / Sidebar Column (4 Cols) - Sticky & Essential Info -->
+                <!-- Right / Sidebar Column (4 Cols) - Essential Info -->
                 <div class="lg:col-span-4 space-y-6">
                     
                     <!-- Contact & Location Card -->
-                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 sticky top-28 space-y-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-6">
                         <h3 class="text-base font-bold text-ink tracking-tight flex items-center justify-between pb-3 border-b border-gray-100">
                             <span>Contact & Location</span>
                             <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Active</span>
