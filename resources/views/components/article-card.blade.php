@@ -17,50 +17,51 @@
 @endphp
 
 @if($variant === 'hero-split')
-    <article class="flex flex-col md:flex-row w-full h-full group {{ $isExternal ? 'opacity-95' : '' }}">
+    <article class="flex flex-col md:flex-row w-full h-full group bg-slate-950">
         <!-- Left / Bottom Side: Text Content -->
-        <div class="w-full md:w-1/2 bg-gradient-to-b md:bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-6 sm:p-8 md:p-10 lg:p-14 text-white order-2 md:order-1 relative z-10 overflow-hidden">
-            <div>
-                <!-- Badges & Category -->
-                <div class="flex items-center gap-2 flex-wrap">
-                    @if($isExternal)
-                        <span class="inline-flex items-center gap-1.5 bg-blue-500/20 text-blue-300 border border-blue-400/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
-                            Live &middot; {{ $authorOrSource }}
+        <div class="w-full md:w-1/2 bg-gradient-to-b md:bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-between p-6 sm:p-8 md:p-10 lg:p-12 text-white order-2 md:order-1 relative z-10 overflow-hidden">
+            <!-- 1. Badges & Category at Top -->
+            <div class="flex items-center gap-2 flex-wrap">
+                @if($isExternal)
+                    <span class="inline-flex items-center gap-1.5 bg-blue-500/20 text-blue-300 border border-blue-400/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+                        Live &middot; {{ $authorOrSource }}
+                    </span>
+                    @if($categoryName)
+                        <span class="inline-flex items-center bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-wider">
+                            {{ $categoryName }}
                         </span>
-                        @if($categoryName)
-                            <span class="inline-flex items-center bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-0.5 rounded-full text-[10px] font-sans font-bold tracking-wider">
-                                {{ $categoryName }}
-                            </span>
-                        @endif
-                    @else
-                        <span class="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                            Editorial Blog &middot; सम्पादकीय
-                        </span>
-                        @if($categoryName)
-                            <span class="text-white/80 text-[10px] font-sans font-bold uppercase tracking-wider bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10">
-                                {{ str_replace('उज्जैन>', '', $categoryName) }}
-                            </span>
-                        @endif
                     @endif
-                </div>
+                @else
+                    <span class="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full text-[10px] font-sans font-bold tracking-widest uppercase">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        Editorial Blog &middot; सम्पादकीय
+                    </span>
+                    @if($categoryName)
+                        <span class="text-white/80 text-[10px] font-sans font-bold uppercase tracking-wider bg-white/10 px-2.5 py-0.5 rounded-full border border-white/10">
+                            {{ str_replace('उज्जैन>', '', $categoryName) }}
+                        </span>
+                    @endif
+                @endif
+            </div>
 
-                <!-- Title (Positioned lower with comfortable margin) -->
-                <h2 class="mt-4 sm:mt-6 md:mt-8 font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-tight sm:leading-snug tracking-tight group-hover:text-amber-400 transition-colors duration-300 line-clamp-3">
+            <!-- 2. Main Story Content: Title & Matter (Lowered & centered with generous space) -->
+            <div class="my-auto py-4 sm:py-6 md:py-8">
+                <!-- Title -->
+                <h2 class="font-display font-black text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white leading-tight sm:leading-snug tracking-tight group-hover:text-amber-400 transition-colors duration-300 line-clamp-3">
                     <a href="{{ $url }}" {!! $target !!} class="block">
                         {{ $title }}
                     </a>
                 </h2>
 
-                <!-- Excerpt / Matter (Spaced comfortably below the title) -->
-                <p class="mt-3.5 sm:mt-5 md:mt-6 font-sans text-xs sm:text-sm md:text-base text-gray-300/90 line-clamp-2 sm:line-clamp-3 leading-relaxed font-light">
+                <!-- Excerpt / Matter -->
+                <p class="mt-4 sm:mt-5 md:mt-6 font-sans text-xs sm:text-sm md:text-base text-gray-300/90 line-clamp-2 sm:line-clamp-3 leading-relaxed font-light">
                     {{ $excerpt }}
                 </p>
             </div>
 
-            <!-- Footer: Source/Date + Read Button -->
-            <div class="flex items-center justify-between pt-4 mt-6 sm:mt-8 border-t border-white/10">
+            <!-- 3. Footer: Source/Date + Read Button at Bottom -->
+            <div class="flex items-center justify-between pt-4 border-t border-white/10">
                 <div class="flex items-center gap-2 font-sans text-[11px] font-medium text-gray-400">
                     <span class="text-amber-400 font-bold">{{ $authorOrSource }}</span>
                     <span>&bull;</span>

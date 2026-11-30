@@ -53,13 +53,13 @@
                 <div class="w-full h-full relative">
                     @foreach($carouselItems as $index => $article)
                         <div x-show="activeSlide === {{ $index + 1 }}"
-                             x-transition:enter="transition ease-out duration-700"
-                             x-transition:enter-start="opacity-0 translate-x-8"
-                             x-transition:enter-end="opacity-100 translate-x-0"
-                             x-transition:leave="transition ease-in duration-500"
-                             x-transition:leave-start="opacity-100 translate-x-0"
-                             x-transition:leave-end="opacity-0 -translate-x-8"
-                             class="absolute inset-0 w-full h-full"
+                             x-transition:enter="transition ease-out duration-300"
+                             x-transition:enter-start="opacity-0"
+                             x-transition:enter-end="opacity-100"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="opacity-100"
+                             x-transition:leave-end="opacity-0"
+                             class="absolute inset-0 w-full h-full bg-slate-950 z-10"
                              style="display: {{ $index === 0 ? 'block' : 'none' }};">
                             <x-article-card :article="$article" variant="hero-split" />
                         </div>
