@@ -94,11 +94,11 @@ class FetchExternalHeadlines extends Command
                     if ($categories = $item->get_categories()) {
                         foreach ($categories as $rssCategory) {
                             $term = trim($rssCategory->get_label() ?? $rssCategory->get_term());
-                            if (! empty($term)) {
+                            if (! empty($term) && ! str_contains($term, '/') && ! str_contains($term, '>') && ! preg_match('/^[A-Z0-9_-]+$/', $term)) {
                                 $category = Category::firstOrCreate(
-                                    ['slug' => Str::slug($term)],
+                                    ['name' => $term],
                                     [
-                                        'name' => $term,
+                                        'slug' => Str::slug($term),
                                         'type' => 'news',
                                     ]
                                 );

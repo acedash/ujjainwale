@@ -35,22 +35,35 @@
                         </button>
                         <!-- Dropdown Panel -->
                         <div x-show="open" style="display: none;" 
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="opacity-0 translate-y-2"
-                             x-transition:enter-end="opacity-100 translate-y-0"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="opacity-100 translate-y-0"
-                             x-transition:leave-end="opacity-0 translate-y-2"
-                             class="absolute top-full left-0 w-52 pt-2">
-                            <div class="bg-white rounded-xl shadow-[0_10px_35px_rgba(0,0,0,0.12)] border border-gray-100 p-2 flex flex-col gap-1 relative z-50">
-                                @foreach(\App\Models\Category::whereIn('type', ['news', 'both'])->whereNotIn('slug', ['makhapashhatha'])->orderByRaw("slug = 'ujjain-news' DESC, name ASC")->take(6)->get() as $category)
-                                    <a href="{{ route('categories.show', $category) }}" class="px-3.5 py-2 hover:bg-amber-50/70 hover:text-amber-900 text-gray-700 text-xs font-semibold rounded-lg transition-colors flex items-center justify-between">
-                                        <span>{{ $category->name }}</span>
+                             x-transition:enter="transition ease-out duration-150"
+                             x-transition:enter-start="opacity-0 translate-y-2 scale-98"
+                             x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                             x-transition:leave-end="opacity-0 translate-y-2 scale-98"
+                             class="absolute top-full left-0 w-64 pt-2">
+                            <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-gray-100 p-2 flex flex-col gap-0.5 relative z-50">
+                                @foreach($newsCategories as $category)
+                                    <a href="{{ route('categories.show', $category) }}" 
+                                       class="px-3.5 py-2.5 hover:bg-amber-50 hover:text-amber-950 text-gray-800 text-[13.5px] font-sans font-medium rounded-xl transition-all flex items-center justify-between group/cat">
+                                        <span class="leading-normal">{{ $category->name }}</span>
                                         @if($category->slug === 'ujjain-news')
-                                            <span class="text-[9px] bg-red-100 text-red-700 font-bold px-1.5 py-0.2 rounded uppercase">Live</span>
+                                            <span class="inline-flex items-center gap-1 bg-red-50 text-red-600 border border-red-200/80 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs shrink-0">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                                                Live
+                                            </span>
+                                        @else
+                                            <svg class="w-3.5 h-3.5 text-gray-300 group-hover/cat:text-amber-600 group-hover/cat:translate-x-0.5 transition-all shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
                                         @endif
                                     </a>
                                 @endforeach
+
+                                <div class="pt-1.5 mt-1 border-t border-gray-100">
+                                    <a href="{{ route('external.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-700 hover:text-amber-950 hover:bg-amber-50/70 transition-colors flex items-center justify-between">
+                                        <span>सभी समाचार (All News)</span>
+                                        <span>&rarr;</span>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

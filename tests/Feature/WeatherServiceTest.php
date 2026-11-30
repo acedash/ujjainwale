@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Services\WeatherService;
 use App\View\Components\Masthead;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,5 +74,36 @@ class WeatherServiceTest extends TestCase
 
         $view = $this->component(Masthead::class);
         $view->assertSee('25°C Indore');
+    }
+
+    public function test_masthead_news_dropdown_deduplicates_categories_and_excludes_invalid_slugs(): void
+    {
+        // Create duplicate category
+        Category::create([
+            'name' => 'अपराध एवं सुरक्षा',
+            'slug' => 'apradh-dup',
+            'type' => 'news',
+        ]);
+
+        // Create invalid RSS category
+        Category::create([
+            'name' => 'MADHYA-PRADESH/UJJAIN',
+            'slug' => 'madhya-pradesh-ujjain',
+            'type' => 'news',
+        ]);
+
+        $component = new Masthead;
+        $names = $component->newsCategories->pluck('name')->all();
+
+        // Ensure no duplicates in names
+        $this->assertSame(count($names), count(array_unique($names)));
+
+        // Ensure invalid RSS paths are excluded
+        $this->assertNotContains('MADHYA-PRADESH/UJJAIN', $names);
+
+        // Ensure primary ujjain news is first if present
+        if (in_array('उज्जैन समाचार', $names, true)) {
+            $this->assertSame('उज्जैन समाचार', $names[0]);
+        }
     }
 }
