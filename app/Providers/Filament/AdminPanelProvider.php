@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\FontProviders\GoogleFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -25,11 +26,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('portal')
             ->login()
-            ->brandName('Indore Mag.')
+            ->brandName('Ujjain 734')
+            ->favicon(asset('favicon.jpeg'))
             ->colors([
                 'primary' => '#C4442E',
             ])
-            ->font('Outfit', provider: \Filament\FontProviders\GoogleFontProvider::class)
+            ->font('Outfit', provider: GoogleFontProvider::class)
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
