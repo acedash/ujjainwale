@@ -114,7 +114,7 @@
         <section aria-label="Advertisement" class="w-full">
             <div class="flex flex-col items-center justify-center">
                 <span class="text-[10px] text-gray-400 uppercase tracking-widest font-sans font-bold mb-2 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
                     Sponsored Advertisements &middot; प्रमुख प्रायोजक एवं विज्ञापन
                 </span>
 
@@ -176,17 +176,17 @@
                                                 </div>
                                             @else
                                                 {{-- Styled Text Billboard Card --}}
-                                                <div class="w-full bg-gradient-to-r from-stone-900 via-neutral-900 to-amber-950 text-white border border-amber-500/30 rounded-2xl p-6 md:p-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden group">
-                                                    <div class="absolute -right-10 -top-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                                                <div class="w-full bg-gradient-to-r from-stone-900 via-neutral-900 to-stone-950 text-white border border-red-500/30 rounded-2xl p-6 md:p-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden group">
+                                                    <div class="absolute -right-10 -top-10 w-48 h-48 bg-red-500/10 rounded-full blur-3xl pointer-events-none"></div>
                                                     <div class="absolute top-3 right-4">
-                                                        <span class="text-[9px] font-sans font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+                                                        <span class="text-[9px] font-sans font-bold uppercase tracking-widest bg-red-500/20 text-red-300 border border-red-500/30 px-2 py-0.5 rounded">
                                                             {{ $billboardAd->badge_text ?: 'Ad · विज्ञापन' }}
                                                         </span>
                                                     </div>
 
                                                     <div class="flex items-center gap-5 z-10 w-full lg:w-auto">
                                                         @if($billboardAd->icon)
-                                                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-3xl md:text-4xl shadow-lg shrink-0 border border-amber-300">
+                                                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-[#FE3813] to-red-700 flex items-center justify-center text-3xl md:text-4xl shadow-lg shrink-0 border border-red-400">
                                                                 {{ $billboardAd->icon }}
                                                             </div>
                                                         @endif
@@ -194,7 +194,7 @@
                                                         <div class="space-y-1">
                                                             @if($billboardAd->subtitle)
                                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                                    <span class="bg-amber-400 text-stone-950 text-[10px] font-sans font-black uppercase px-2 py-0.5 rounded tracking-wider">
+                                                                    <span class="bg-[#FE3813] text-white text-[10px] font-sans font-black uppercase px-2 py-0.5 rounded tracking-wider">
                                                                         {{ $billboardAd->subtitle }}
                                                                     </span>
                                                                 </div>
@@ -214,7 +214,7 @@
                                                         @if($billboardAd->phone)
                                                             <div class="text-right hidden sm:block pr-2">
                                                                 <span class="text-[10px] text-gray-400 uppercase tracking-widest block font-sans">Helpline &amp; Booking</span>
-                                                                <span class="text-base font-bold text-amber-400 font-mono tracking-tight">{{ $billboardAd->phone }}</span>
+                                                                <span class="text-base font-bold text-red-400 font-mono tracking-tight">{{ $billboardAd->phone }}</span>
                                                             </div>
                                                         @endif
                                                         @if($billboardAd->cta_url && $billboardAd->cta_text)
@@ -271,17 +271,17 @@
                                 </div>
                             @else
                                 {{-- Styled Text Billboard Card --}}
-                                <div class="w-full bg-gradient-to-r from-stone-900 via-neutral-900 to-amber-950 text-white border border-amber-500/30 rounded-2xl p-6 md:p-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden group">
-                                    <div class="absolute -right-10 -top-10 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                                <div class="w-full bg-gradient-to-r from-stone-900 via-neutral-900 to-stone-950 text-white border border-red-500/30 rounded-2xl p-6 md:p-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden group">
+                                    <div class="absolute -right-10 -top-10 w-48 h-48 bg-red-500/10 rounded-full blur-3xl pointer-events-none"></div>
                                     <div class="absolute top-3 right-4">
-                                        <span class="text-[9px] font-sans font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+                                        <span class="text-[9px] font-sans font-bold uppercase tracking-widest bg-red-500/20 text-red-300 border border-red-500/30 px-2 py-0.5 rounded">
                                             {{ $singleAd->badge_text ?: 'Ad · विज्ञापन' }}
                                         </span>
                                     </div>
 
                                     <div class="flex items-center gap-5 z-10 w-full lg:w-auto">
                                         @if($singleAd->icon)
-                                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-3xl md:text-4xl shadow-lg shrink-0 border border-amber-300">
+                                            <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-[#FE3813] to-red-700 flex items-center justify-center text-3xl md:text-4xl shadow-lg shrink-0 border border-red-400">
                                                 {{ $singleAd->icon }}
                                             </div>
                                         @endif
@@ -289,7 +289,7 @@
                                         <div class="space-y-1">
                                             @if($singleAd->subtitle)
                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                    <span class="bg-amber-400 text-stone-950 text-[10px] font-sans font-black uppercase px-2 py-0.5 rounded tracking-wider">
+                                                    <span class="bg-[#FE3813] text-white text-[10px] font-sans font-black uppercase px-2 py-0.5 rounded tracking-wider">
                                                         {{ $singleAd->subtitle }}
                                                     </span>
                                                 </div>
@@ -309,7 +309,7 @@
                                         @if($singleAd->phone)
                                             <div class="text-right hidden sm:block pr-2">
                                                 <span class="text-[10px] text-gray-400 uppercase tracking-widest block font-sans">Helpline &amp; Booking</span>
-                                                <span class="text-base font-bold text-amber-400 font-mono tracking-tight">{{ $singleAd->phone }}</span>
+                                                <span class="text-base font-bold text-red-400 font-mono tracking-tight">{{ $singleAd->phone }}</span>
                                             </div>
                                         @endif
                                         @if($singleAd->cta_url && $singleAd->cta_text)
@@ -348,31 +348,31 @@
                                 @php
                                     $lImg = $leftAd->getBannerImageUrl();
                                 @endphp
-                                <div class="bg-gradient-to-br from-white via-amber-50/40 to-yellow-50/60 rounded-3xl border-2 border-amber-300/90 shadow-md p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-amber-400 transition-all">
-                                    <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-amber-200/40 rounded-full blur-2xl pointer-events-none"></div>
+                                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-slate-300 transition-all">
+                                    <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-red-50/60 rounded-full blur-2xl pointer-events-none"></div>
 
                                     <div>
                                         <div class="flex items-center justify-between mb-5 sm:mb-6">
-                                            <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-950 px-3 py-1 rounded-full text-[10px] font-sans font-black tracking-widest uppercase">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                                            <span class="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 text-[#FE3813] px-3 py-1 rounded-full text-[10px] font-sans font-black tracking-widest uppercase">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
                                                 {{ $leftAd->badge_text ?: 'Sponsored · विज्ञापन' }}
                                             </span>
-                                            <span class="text-xs text-amber-700 font-sans font-bold">★★★★★ 4.9</span>
+                                            <span class="text-xs text-amber-500 font-sans font-bold">★★★★★ 4.9</span>
                                         </div>
 
                                         <div class="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
                                             @if($lImg)
-                                                <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-amber-200 shadow-md bg-white">
+                                                <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-slate-200 shadow-sm bg-white">
                                                     <img src="{{ $lImg }}" alt="{{ $leftAd->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                                 </div>
                                             @elseif($leftAd->icon)
-                                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-yellow-400 border-2 border-amber-300 text-3xl flex items-center justify-center shrink-0 shadow-md">
+                                                <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 text-3xl flex items-center justify-center shrink-0 shadow-sm">
                                                     {{ $leftAd->icon }}
                                                 </div>
                                             @endif
                                             <div>
                                                 @if($leftAd->subtitle)
-                                                    <span class="text-xs font-bold text-amber-900 block mb-0.5">
+                                                    <span class="text-xs font-bold text-gray-500 block mb-0.5">
                                                         {{ $leftAd->subtitle }}
                                                     </span>
                                                 @endif
@@ -383,23 +383,23 @@
                                         </div>
 
                                         @if($leftAd->description)
-                                            <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed mb-6 sm:mb-8">
+                                            <p class="text-xs md:text-sm text-gray-600 font-normal leading-relaxed mb-6 sm:mb-8">
                                                 {{ $leftAd->description }}
                                             </p>
                                         @endif
                                     </div>
 
-                                    <div class="pt-5 sm:pt-6 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                    <div class="pt-5 sm:pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
                                         @if($leftAd->phone)
                                             <div>
                                                 <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline</span>
-                                                <a href="tel:{{ $leftAd->phone }}" class="text-sm font-black font-mono text-ink hover:text-amber-700 block">
+                                                <a href="tel:{{ $leftAd->phone }}" class="text-sm font-black font-mono text-ink hover:text-[#FE3813] block transition-colors">
                                                     📞 {{ $leftAd->phone }}
                                                 </a>
                                             </div>
                                         @endif
                                         @if($leftAd->cta_url && $leftAd->cta_text)
-                                            <a href="{{ $leftAd->cta_url }}" class="w-full sm:w-auto text-center bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-yellow-500 text-stone-950 font-black text-xs uppercase tracking-wider px-6 py-3 rounded-xl border border-yellow-300 shadow-md hover:scale-105 transition-all">
+                                            <a href="{{ $leftAd->cta_url }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black text-xs uppercase tracking-wider px-6 py-3 rounded-xl shadow-md shadow-red-500/20 hover:scale-105 transition-all">
                                                 {{ $leftAd->cta_text }} &rarr;
                                             </a>
                                         @endif
@@ -412,31 +412,31 @@
                                 @php
                                     $rImg = $rightAd->getBannerImageUrl();
                                 @endphp
-                                <div class="bg-gradient-to-br from-white via-orange-50/40 to-amber-50/60 rounded-3xl border-2 border-amber-300/90 shadow-md p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-amber-400 transition-all">
-                                    <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-orange-200/40 rounded-full blur-2xl pointer-events-none"></div>
+                                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-slate-300 transition-all">
+                                    <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-red-50/60 rounded-full blur-2xl pointer-events-none"></div>
 
                                     <div>
                                         <div class="flex items-center justify-between mb-5 sm:mb-6">
-                                            <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-950 px-3 py-1 rounded-full text-[10px] font-sans font-black tracking-widest uppercase">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                                            <span class="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 text-[#FE3813] px-3 py-1 rounded-full text-[10px] font-sans font-black tracking-widest uppercase">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
                                                 {{ $rightAd->badge_text ?: 'Sponsored · प्रायोजक' }}
                                             </span>
-                                            <span class="text-xs text-amber-700 font-sans font-bold">★★★★★ 4.9</span>
+                                            <span class="text-xs text-amber-500 font-sans font-bold">★★★★★ 4.9</span>
                                         </div>
 
                                         <div class="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
                                             @if($rImg)
-                                                <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-amber-200 shadow-md bg-white">
+                                                <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border border-slate-200 shadow-sm bg-white">
                                                     <img src="{{ $rImg }}" alt="{{ $rightAd->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                                 </div>
                                             @elseif($rightAd->icon)
-                                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 border-2 border-amber-300 text-3xl flex items-center justify-center shrink-0 shadow-md">
+                                                <div class="w-16 h-16 rounded-2xl bg-slate-50 border border-slate-200 text-3xl flex items-center justify-center shrink-0 shadow-sm">
                                                     {{ $rightAd->icon }}
                                                 </div>
                                             @endif
                                             <div>
                                                 @if($rightAd->subtitle)
-                                                    <span class="text-xs font-bold text-amber-900 block mb-0.5">
+                                                    <span class="text-xs font-bold text-gray-500 block mb-0.5">
                                                         {{ $rightAd->subtitle }}
                                                     </span>
                                                 @endif
@@ -447,23 +447,23 @@
                                         </div>
 
                                         @if($rightAd->description)
-                                            <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed mb-6 sm:mb-8">
+                                            <p class="text-xs md:text-sm text-gray-600 font-normal leading-relaxed mb-6 sm:mb-8">
                                                 {{ $rightAd->description }}
                                             </p>
                                         @endif
                                     </div>
 
-                                    <div class="pt-5 sm:pt-6 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                    <div class="pt-5 sm:pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
                                         @if($rightAd->phone)
                                             <div>
                                                 <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline</span>
-                                                <a href="tel:{{ $rightAd->phone }}" class="text-sm font-black font-mono text-ink hover:text-amber-700 block">
+                                                <a href="tel:{{ $rightAd->phone }}" class="text-sm font-black font-mono text-ink hover:text-[#FE3813] block transition-colors">
                                                     📞 {{ $rightAd->phone }}
                                                 </a>
                                             </div>
                                         @endif
                                         @if($rightAd->cta_url && $rightAd->cta_text)
-                                            <a href="{{ $rightAd->cta_url }}" class="w-full sm:w-auto text-center bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-yellow-500 text-stone-950 font-black text-xs uppercase tracking-wider px-6 py-3 rounded-xl border border-yellow-300 shadow-md hover:scale-105 transition-all">
+                                            <a href="{{ $rightAd->cta_url }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black text-xs uppercase tracking-wider px-6 py-3 rounded-xl shadow-md shadow-red-500/20 hover:scale-105 transition-all">
                                                 {{ $rightAd->cta_text }} &rarr;
                                             </a>
                                         @endif
@@ -485,20 +485,20 @@
                                         {!! $sc->ad_code !!}
                                     </div>
                                 @else
-                                    <div class="bg-gradient-to-r from-amber-50/80 to-orange-50/80 border border-amber-200/90 rounded-xl p-4 md:p-5 flex items-center justify-between gap-4 shadow-sm relative group hover:border-amber-300 transition-colors">
+                                    <div class="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 flex items-center justify-between gap-4 shadow-sm relative group hover:border-slate-300 hover:shadow-md transition-all">
                                         <div class="flex items-center gap-3.5">
                                             @if($scImg)
-                                                <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-amber-200 shadow-sm bg-white">
+                                                <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-slate-200 shadow-xs bg-white">
                                                     <img src="{{ $scImg }}" alt="{{ $sc->title }}" class="w-full h-full object-cover">
                                                 </div>
                                             @elseif($sc->icon)
-                                                <div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-300 text-2xl flex items-center justify-center shrink-0 shadow-sm">
+                                                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 text-2xl flex items-center justify-center shrink-0 shadow-xs">
                                                     {{ $sc->icon }}
                                                 </div>
                                             @endif
                                             <div>
                                                 <div class="flex items-center gap-2 mb-0.5">
-                                                    <span class="text-[9px] font-sans font-bold uppercase tracking-wider text-amber-800 bg-amber-200/60 px-1.5 py-0.5 rounded">
+                                                    <span class="text-[9px] font-sans font-bold uppercase tracking-wider text-[#FE3813] bg-red-50 border border-red-100 px-2 py-0.5 rounded-full">
                                                         {{ $sc->badge_text ?: 'Sponsored · विज्ञापन' }}
                                                     </span>
                                                     @if($sc->subtitle)
@@ -516,7 +516,7 @@
                                             </div>
                                         </div>
                                         @if($sc->cta_url && $sc->cta_text)
-                                            <a href="{{ $sc->cta_url }}" class="shrink-0 bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-sans font-bold px-3.5 py-2 rounded-lg transition-colors shadow-sm">
+                                            <a href="{{ $sc->cta_url }}" class="shrink-0 bg-white hover:bg-[#FE3813] hover:text-white hover:border-[#FE3813] text-ink border border-slate-200 text-xs font-sans font-bold px-4 py-2 rounded-xl transition-all shadow-xs">
                                                 {{ $sc->cta_text }}
                                             </a>
                                         @endif
@@ -599,7 +599,7 @@
                                                     {{ $story->newsSource?->name ?: 'Live' }}
                                                 </span>
                                             @endif
-                                            <span class="text-amber-800 font-sans font-bold text-[10px] tracking-wider uppercase truncate">
+                                            <span class="text-gray-600 font-sans font-bold text-[10px] tracking-wider uppercase truncate">
                                                 {{ str_replace('उज्जैन>', '', $storyCat) }}
                                             </span>
                                         </div>
@@ -634,7 +634,7 @@
             <section aria-label="{{ $cat1Name }}">
                 <div class="flex items-end justify-between border-b border-gray-200 pb-4 mb-8">
                     <div>
-                        <span class="text-amber-800 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-amber-50 px-3 py-0.5 rounded-full border border-amber-200">
+                        <span class="text-gray-700 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-gray-50 px-3 py-0.5 rounded-full border border-gray-200">
                             Featured Category
                         </span>
                         <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
@@ -683,29 +683,29 @@
                     </div>
                 @else
                     {{-- Styled Text In-Feed Card --}}
-                    <div class="w-full bg-gradient-to-r from-amber-50 via-yellow-50/70 to-orange-50/60 border-2 border-amber-300/90 rounded-3xl p-6 md:p-8 shadow-md flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden group">
-                        <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-yellow-200/50 rounded-full blur-2xl pointer-events-none"></div>
+                    <div class="w-full bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden group hover:shadow-md hover:border-slate-300 transition-all">
+                        <div class="absolute -right-12 -bottom-12 w-48 h-48 bg-red-50/50 rounded-full blur-2xl pointer-events-none"></div>
 
                         <div class="flex items-center gap-5 z-10 w-full lg:w-auto">
                             @if($inFeedAd->icon)
-                                <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-3xl md:text-4xl flex items-center justify-center shrink-0 shadow-md border-2 border-amber-300">
+                                <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-red-50 text-3xl md:text-4xl flex items-center justify-center shrink-0 shadow-xs border border-red-200">
                                     {{ $inFeedAd->icon }}
                                 </div>
                             @endif
                             <div class="space-y-1">
                                 <div class="flex items-center gap-2 mb-1 flex-wrap">
-                                    <span class="text-[10px] font-sans font-black uppercase tracking-widest text-amber-950 bg-amber-200 px-3 py-0.5 rounded-full border border-amber-300">
+                                    <span class="text-[10px] font-sans font-black uppercase tracking-widest text-[#FE3813] bg-red-50 px-3 py-0.5 rounded-full border border-red-200">
                                         {{ $inFeedAd->badge_text ?: 'Special Sponsor · प्रायोजक' }}
                                     </span>
                                     @if($inFeedAd->subtitle)
-                                        <span class="text-xs text-amber-800 font-sans font-bold bg-white/80 px-2.5 py-0.5 rounded-full border border-amber-200">{{ $inFeedAd->subtitle }}</span>
+                                        <span class="text-xs text-gray-500 font-sans font-bold bg-gray-50 px-2.5 py-0.5 rounded-full border border-gray-200">{{ $inFeedAd->subtitle }}</span>
                                     @endif
                                 </div>
                                 <h3 class="font-display font-black text-xl md:text-2xl text-ink leading-tight">
                                     {{ $inFeedAd->title }}
                                 </h3>
                                 @if($inFeedAd->description)
-                                    <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed max-w-2xl">
+                                    <p class="text-xs md:text-sm text-gray-600 font-normal leading-relaxed max-w-2xl">
                                         {{ $inFeedAd->description }}
                                     </p>
                                 @endif
@@ -719,7 +719,7 @@
                                 </div>
                             @endif
                             @if($inFeedAd->cta_url && $inFeedAd->cta_text)
-                                <a href="{{ $inFeedAd->cta_url }}" class="w-full sm:w-auto text-center bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white font-sans font-black text-xs md:text-sm uppercase tracking-wider px-7 py-3.5 rounded-full transition-all shadow-md hover:shadow-lg hover:scale-105">
+                                <a href="{{ $inFeedAd->cta_url }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-sans font-black text-xs md:text-sm uppercase tracking-wider px-7 py-3.5 rounded-full transition-all shadow-md shadow-red-500/20 hover:scale-105">
                                     {{ $inFeedAd->cta_text }} &rarr;
                                 </a>
                             @endif
@@ -739,7 +739,7 @@
             <section aria-label="{{ $cat2Name }}">
                 <div class="flex items-end justify-between border-b border-gray-200 pb-4 mb-8">
                     <div>
-                        <span class="text-amber-800 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-amber-50 px-3 py-0.5 rounded-full border border-amber-200">
+                        <span class="text-gray-700 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-gray-50 px-3 py-0.5 rounded-full border border-gray-200">
                             Spotlight
                         </span>
                         <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
@@ -769,7 +769,7 @@
             <section aria-label="{{ $cat3Name }}">
                 <div class="flex items-end justify-between border-b border-gray-200 pb-4 mb-8">
                     <div>
-                        <span class="text-amber-800 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-amber-50 px-3 py-0.5 rounded-full border border-amber-200">
+                        <span class="text-gray-700 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-gray-50 px-3 py-0.5 rounded-full border border-gray-200">
                             Culture &amp; Life
                         </span>
                         <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
@@ -793,15 +793,15 @@
         <!-- LIVE AGGREGATED UJJAIN HEADLINES (दैनिक भास्कर & लाइव हिन्दुस्तान) -->
         <!-- ============================================== -->
         @if(isset($latestHeadlines) && $latestHeadlines->isNotEmpty())
-            <section aria-label="Latest Live Headlines" class="bg-gradient-to-br from-amber-50/60 via-white to-orange-50/50 rounded-3xl p-6 md:p-8 border border-amber-200/90 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-amber-200/70 gap-4">
+            <section aria-label="Latest Live Headlines" class="bg-slate-50/80 rounded-3xl p-6 md:p-8 border border-slate-200/80 shadow-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-slate-200/80 gap-4">
                     <div>
                         <div class="flex items-center gap-2 mb-1">
                             <span class="relative flex h-2.5 w-2.5">
                                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FE3813]"></span>
                             </span>
-                            <span class="text-[10px] font-sans font-black uppercase tracking-widest text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300">
+                            <span class="text-[10px] font-sans font-black uppercase tracking-widest text-[#FE3813] bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200">
                                 उज्जैन समाचार &middot; Live Local Updates
                             </span>
                         </div>
@@ -809,14 +809,14 @@
                             Latest Ujjain Headlines
                         </h2>
                     </div>
-                    <a href="{{ route('external.index', ['category' => 'ujjain-news']) }}" class="inline-flex items-center gap-1 font-sans font-bold text-xs text-amber-900 hover:text-amber-700 bg-amber-200/70 hover:bg-amber-200 px-4 py-2 rounded-xl transition-all border border-amber-300 shadow-sm self-start sm:self-auto">
+                    <a href="{{ route('external.index', ['category' => 'ujjain-news']) }}" class="inline-flex items-center gap-1 font-sans font-bold text-xs text-ink hover:text-[#FE3813] bg-white hover:bg-red-50 px-4 py-2 rounded-xl transition-all border border-slate-200 hover:border-red-200 shadow-xs self-start sm:self-auto">
                         View All Ujjain News &rarr;
                     </a>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     @foreach($latestHeadlines as $headline)
-                        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
                             <div>
                                 @if($headline->thumbnail_url)
                                     <div class="h-44 -mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl bg-gray-100">
@@ -834,13 +834,13 @@
                                     </span>
                                     @if($headline->categories->isNotEmpty())
                                         @foreach($headline->categories->take(2) as $hCat)
-                                            <span class="text-[10px] font-sans font-bold text-amber-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                                            <span class="text-[10px] font-sans font-bold text-gray-700 bg-gray-50 px-2 py-0.5 rounded border border-gray-200">
                                                 {{ $hCat->name }}
                                             </span>
                                         @endforeach
                                     @endif
                                 </div>
-                                <h3 class="font-display font-bold text-base text-ink group-hover:text-amber-800 transition-colors line-clamp-2 leading-snug mb-2">
+                                <h3 class="font-display font-bold text-base text-ink group-hover:text-[#FE3813] transition-colors line-clamp-2 leading-snug mb-2">
                                     <a href="{{ route('external.show', $headline) }}">{{ $headline->title }}</a>
                                 </h3>
                                 @if($headline->original_snippet)
@@ -851,7 +851,7 @@
                             </div>
                             <div class="flex items-center justify-between pt-3 border-t border-gray-100 text-[11px] font-sans text-gray-400">
                                 <span>{{ ($headline->published_at ?? $headline->fetched_at)?->diffForHumans() }}</span>
-                                <a href="{{ route('external.show', $headline) }}" class="font-bold text-amber-800 hover:text-amber-900">
+                                <a href="{{ route('external.show', $headline) }}" class="font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors">
                                     Read Story &rarr;
                                 </a>
                             </div>
@@ -864,9 +864,9 @@
         <!-- ============================================== -->
         <!-- 6. LOCAL BUSINESS DIRECTORY SHOWCASE         -->
         <!-- ============================================== -->
-        <section aria-label="Business Directory" class="bg-gradient-to-br from-amber-50 via-yellow-100/50 to-amber-100/60 rounded-3xl p-8 md:p-12 border-2 border-yellow-300/80 shadow-lg relative overflow-hidden">
+        <section aria-label="Business Directory" class="bg-gradient-to-br from-slate-50 via-white to-red-50/20 rounded-3xl p-8 md:p-12 border border-slate-200/90 shadow-sm relative overflow-hidden">
             <!-- Decorative Background Watermark -->
-            <div class="absolute -right-12 -bottom-12 opacity-10 pointer-events-none select-none font-display font-black text-9xl text-amber-900 uppercase">
+            <div class="absolute -right-12 -bottom-12 opacity-5 pointer-events-none select-none font-display font-black text-9xl text-slate-900 uppercase">
                 Directory
             </div>
 
@@ -909,17 +909,17 @@
                             $coverUrl = $business->getFirstMediaUrl('cover');
                             $catName = $business->categories->first()?->name ?? 'Local Business';
                         @endphp
-                        <div class="bg-white rounded-2xl p-5 border border-yellow-200/80 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between group">
                             <div>
                                 @if($coverUrl)
                                     <div class="w-full h-32 rounded-xl overflow-hidden mb-3 bg-gray-100">
                                         <img src="{{ $coverUrl }}" alt="{{ $business->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     </div>
                                 @endif
-                                <span class="text-[10px] font-sans font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full uppercase tracking-wider mb-2 inline-block">
+                                <span class="text-[10px] font-sans font-bold text-gray-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider mb-2 inline-block">
                                     {{ $catName }}
                                 </span>
-                                <h3 class="font-display font-bold text-lg text-ink group-hover:text-amber-800 transition-colors line-clamp-1 leading-tight mb-1">
+                                <h3 class="font-display font-bold text-lg text-ink group-hover:text-[#FE3813] transition-colors line-clamp-1 leading-tight mb-1">
                                     {{ $business->name }}
                                 </h3>
                                 <p class="font-sans text-xs text-gray-500 line-clamp-2 font-light mb-3">
@@ -927,7 +927,7 @@
                                 </p>
                             </div>
 
-                            <a href="{{ route('directory.show', $business) }}" class="inline-flex items-center justify-between text-xs font-sans font-bold text-ink hover:text-amber-800 pt-3 border-t border-gray-100 transition-colors">
+                            <a href="{{ route('directory.show', $business) }}" class="inline-flex items-center justify-between text-xs font-sans font-bold text-[#FE3813] hover:text-[#E02E0D] pt-3 border-t border-gray-100 transition-colors">
                                 <span>View Details</span>
                                 <span>&rarr;</span>
                             </a>
