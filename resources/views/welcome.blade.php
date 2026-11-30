@@ -343,11 +343,11 @@
                                 @php
                                     $lImg = $leftAd->getBannerImageUrl();
                                 @endphp
-                                <div class="bg-gradient-to-br from-white via-amber-50/40 to-yellow-50/60 rounded-3xl border-2 border-amber-300/90 shadow-md p-6 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-amber-400 transition-all">
+                                <div class="bg-gradient-to-br from-white via-amber-50/40 to-yellow-50/60 rounded-3xl border-2 border-amber-300/90 shadow-md p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-amber-400 transition-all">
                                     <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-amber-200/40 rounded-full blur-2xl pointer-events-none"></div>
 
                                     <div>
-                                        <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center justify-between mb-5 sm:mb-6">
                                             <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-950 px-3 py-1 rounded-full text-[10px] font-sans font-black tracking-widest uppercase">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                                 {{ $leftAd->badge_text ?: 'Sponsored · विज्ञापन' }}
@@ -355,7 +355,7 @@
                                             <span class="text-xs text-amber-700 font-sans font-bold">★★★★★ 4.9</span>
                                         </div>
 
-                                        <div class="flex items-start gap-4 mb-4">
+                                        <div class="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
                                             @if($lImg)
                                                 <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-amber-200 shadow-md bg-white">
                                                     <img src="{{ $lImg }}" alt="{{ $leftAd->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
@@ -378,13 +378,13 @@
                                         </div>
 
                                         @if($leftAd->description)
-                                            <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed mb-4">
+                                            <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed mb-6 sm:mb-8">
                                                 {{ $leftAd->description }}
                                             </p>
                                         @endif
                                     </div>
 
-                                    <div class="pt-4 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                    <div class="pt-5 sm:pt-6 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
                                         @if($leftAd->phone)
                                             <div>
                                                 <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline</span>
@@ -407,11 +407,11 @@
                                 @php
                                     $rImg = $rightAd->getBannerImageUrl();
                                 @endphp
-                                <div class="bg-gradient-to-br from-white via-orange-50/40 to-amber-50/60 rounded-3xl border-2 border-amber-300/90 shadow-md p-6 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-amber-400 transition-all">
+                                <div class="bg-gradient-to-br from-white via-orange-50/40 to-amber-50/60 rounded-3xl border-2 border-amber-300/90 shadow-md p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:shadow-xl hover:border-amber-400 transition-all">
                                     <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-orange-200/40 rounded-full blur-2xl pointer-events-none"></div>
 
                                     <div>
-                                        <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center justify-between mb-5 sm:mb-6">
                                             <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 text-amber-950 px-3 py-1 rounded-full text-[10px] font-sans font-black tracking-widest uppercase">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
                                                 {{ $rightAd->badge_text ?: 'Sponsored · प्रायोजक' }}
@@ -419,7 +419,7 @@
                                             <span class="text-xs text-amber-700 font-sans font-bold">★★★★★ 4.9</span>
                                         </div>
 
-                                        <div class="flex items-start gap-4 mb-4">
+                                        <div class="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
                                             @if($rImg)
                                                 <div class="w-20 h-20 rounded-2xl overflow-hidden shrink-0 border-2 border-amber-200 shadow-md bg-white">
                                                     <img src="{{ $rImg }}" alt="{{ $rightAd->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
@@ -442,13 +442,13 @@
                                         </div>
 
                                         @if($rightAd->description)
-                                            <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed mb-4">
+                                            <p class="text-xs md:text-sm text-gray-700 font-normal leading-relaxed mb-6 sm:mb-8">
                                                 {{ $rightAd->description }}
                                             </p>
                                         @endif
                                     </div>
 
-                                    <div class="pt-4 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                    <div class="pt-5 sm:pt-6 border-t border-amber-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
                                         @if($rightAd->phone)
                                             <div>
                                                 <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline</span>
