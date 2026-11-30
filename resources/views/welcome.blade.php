@@ -67,26 +67,31 @@
                 </div>
 
                 @if($carouselCount > 1)
-                    <!-- Navigation Arrows -->
-                    <button @click="activeSlide = activeSlide === 1 ? totalSlides : activeSlide - 1" 
-                            aria-label="Previous Slide"
-                            class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md opacity-80 sm:opacity-0 group-hover:opacity-100 transition-all duration-300 z-20 border border-white/20 shadow-lg">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
-                    </button>
-                    <button @click="activeSlide = activeSlide === totalSlides ? 1 : activeSlide + 1" 
-                            aria-label="Next Slide"
-                            class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-md opacity-80 sm:opacity-0 group-hover:opacity-100 transition-all duration-300 z-20 border border-white/20 shadow-lg">
-                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-                    </button>
+                    <!-- Bottom Carousel Navigation Bar (Always Visible, Arrows at Bottom) -->
+                    <div class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 z-20 bg-black/60 hover:bg-black/80 backdrop-blur-md px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/20 shadow-2xl transition-all">
+                        <!-- Previous Slide Arrow (Always Visible) -->
+                        <button @click="activeSlide = activeSlide === 1 ? totalSlides : activeSlide - 1" 
+                                aria-label="Previous Slide"
+                                class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white transition-all shadow-sm">
+                            <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+                        </button>
 
-                    <!-- Indicators -->
-                    <div class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 z-20 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
-                        @for($i = 1; $i <= $carouselCount; $i++)
-                            <button @click="activeSlide = {{ $i }}" 
-                                    aria-label="Go to slide {{ $i }}"
-                                    :class="{'w-7 sm:w-8 bg-amber-400': activeSlide === {{ $i }}, 'w-2 bg-white/40 hover:bg-white/70': activeSlide !== {{ $i }}}"
-                                    class="h-2 rounded-full transition-all duration-300"></button>
-                        @endfor
+                        <!-- Slide Indicators -->
+                        <div class="flex items-center gap-1.5 sm:gap-2 px-1">
+                            @for($i = 1; $i <= $carouselCount; $i++)
+                                <button @click="activeSlide = {{ $i }}" 
+                                        aria-label="Go to slide {{ $i }}"
+                                        :class="{'w-6 sm:w-8 bg-amber-400': activeSlide === {{ $i }}, 'w-2 bg-white/40 hover:bg-white/70': activeSlide !== {{ $i }}}"
+                                        class="h-2 rounded-full transition-all duration-300"></button>
+                            @endfor
+                        </div>
+
+                        <!-- Next Slide Arrow (Always Visible) -->
+                        <button @click="activeSlide = activeSlide === totalSlides ? 1 : activeSlide + 1" 
+                                aria-label="Next Slide"
+                                class="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full bg-white/15 hover:bg-amber-400 hover:text-slate-950 text-white transition-all shadow-sm">
+                            <svg class="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
                     </div>
                 @endif
             </div>
