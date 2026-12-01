@@ -121,4 +121,26 @@ class BlogPageTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Article With Image');
     }
+
+    public function test_home_page_displays_stories_section(): void
+    {
+        Article::factory()->create([
+            'title' => 'Shipra River Heritage Walk',
+            'status' => 'published',
+            'published_at' => now()->subHour(),
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Hidden Draft Story',
+            'status' => 'draft',
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Ujjain Journal & Stories');
+        $response->assertSee('View All Stories');
+        $response->assertSee('Shipra River Heritage Walk');
+        $response->assertDontSee('Hidden Draft Story');
+    }
 }

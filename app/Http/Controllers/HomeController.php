@@ -186,9 +186,28 @@ class HomeController extends Controller
             ->get()
             ->groupBy('placement');
 
+        // 7. Editorial Stories Showcase (Ujjain Journal & Stories)
+        $stories = Article::published()
+            ->with(['categories', 'author', 'media'])
+            ->whereNotIn('id', $usedArticleIds)
+            ->latest('published_at')
+            ->take(4)
+            ->get();
+
+        if ($stories->count() < 4) {
+            $fallbackStories = Article::published()
+                ->with(['categories', 'author', 'media'])
+                ->whereNotIn('id', $stories->pluck('id'))
+                ->latest('published_at')
+                ->take(4 - $stories->count())
+                ->get();
+            $stories = $stories->concat($fallbackStories)->values();
+        }
+
         return view('welcome', compact(
             'heroItems',
             'breakingNews',
+            'stories',
             'category1',
             'category2',
             'category3',

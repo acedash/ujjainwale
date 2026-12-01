@@ -625,6 +625,86 @@
         @endif
 
         <!-- ============================================== -->
+        <!-- 2B. STORIES (Ujjain Journal & Stories)         -->
+        <!-- ============================================== -->
+        @if(isset($stories) && $stories->isNotEmpty())
+            <section aria-label="Stories" class="bg-paper rounded-3xl p-6 sm:p-8 md:p-10 border border-newsprint shadow-xs relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-200/80 pb-5 mb-8 gap-4">
+                    <div>
+                        <span class="text-[#FE3813] font-sans font-bold text-[11px] tracking-widest uppercase mb-2 inline-flex items-center gap-1.5 bg-red-50 px-3 py-1 rounded-full border border-red-200/80">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
+                            Ujjain Journal &amp; Stories &middot; कहानियाँ एवं आलेख
+                        </span>
+                        <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight">
+                            Stories
+                        </h2>
+                        <p class="font-sans text-xs sm:text-sm text-gray-500 mt-1 max-w-xl">
+                            Explore local stories, cultural reflections, in-depth reports, and the pulse of Ujjain.
+                        </p>
+                    </div>
+                    <a href="{{ route('blog') }}" class="inline-flex items-center gap-1.5 font-sans font-bold text-xs text-white bg-[#FE3813] hover:bg-[#E02E0D] px-5 py-2.5 rounded-full transition-all shadow-sm shadow-red-500/20 hover:scale-105 uppercase tracking-wider self-start sm:self-auto shrink-0">
+                        <span>View All Stories</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    @foreach($stories as $story)
+                        @php
+                            $storyImg = $story->getFirstMediaUrl('featured_image') ?: ($story->getFirstMediaUrl('cover') ?: $story->getFirstMediaUrl('media'));
+                            $storyCat = $story->categories->first()?->name;
+                            $storyExcerpt = $story->dek ?: Str::limit(strip_tags($story->body), 110);
+                            $storyAuthor = $story->author?->name ?? 'Editorial';
+                            $storyDate = $story->published_at?->format('M j, Y') ?? $story->created_at?->format('M j, Y');
+                        @endphp
+                        <article class="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-2xs hover:shadow-md hover:border-gray-300/80 transition-all duration-300 flex flex-col justify-between group">
+                            <div>
+                                <a href="{{ route('articles.show', $story) }}" class="block aspect-[3/2] bg-gray-100 overflow-hidden relative">
+                                    @if($storyImg)
+                                        <img src="{{ $storyImg }}"
+                                             alt="{{ $story->title }}"
+                                             loading="lazy"
+                                             referrerpolicy="no-referrer"
+                                             onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    @else
+                                        <img src="{{ asset('images/ujjain-wale.jpeg') }}"
+                                             alt="{{ $story->title }}"
+                                             class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    @endif
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity"></div>
+                                    @if($storyCat)
+                                        <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-ink font-sans font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-xs border border-gray-200/80">
+                                            {{ str_replace('उज्जैन>', '', $storyCat) }}
+                                        </span>
+                                    @endif
+                                </a>
+
+                                <div class="p-5 pb-3">
+                                    <h3 class="font-display font-bold text-lg text-ink leading-snug mb-2 group-hover:text-[#FE3813] transition-colors line-clamp-2">
+                                        <a href="{{ route('articles.show', $story) }}">{{ $story->title }}</a>
+                                    </h3>
+                                    @if($storyExcerpt)
+                                        <p class="font-sans text-xs text-gray-600 line-clamp-2 leading-relaxed font-light">
+                                            {{ $storyExcerpt }}
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="px-5 py-3.5 border-t border-gray-100 flex items-center justify-between text-[11px] font-sans text-gray-500">
+                                <span class="truncate max-w-[140px]">{{ $storyAuthor }} &middot; {{ $storyDate }}</span>
+                                <a href="{{ route('articles.show', $story) }}" class="font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors shrink-0">
+                                    Read &rarr;
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <!-- ============================================== -->
         <!-- 3. CATEGORY 1 (Curated Featured Category)     -->
         <!-- ============================================== -->
         @if($category1 && $category1->feedItems->isNotEmpty())
