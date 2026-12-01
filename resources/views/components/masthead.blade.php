@@ -41,12 +41,12 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 translate-y-0 scale-100"
                              x-transition:leave-end="opacity-0 translate-y-2 scale-98"
-                             class="absolute top-full left-0 w-64 pt-2">
+                             class="absolute top-full left-0 w-72 pt-2 normal-case tracking-normal">
                             <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-gray-100 p-2 flex flex-col gap-0.5 relative z-50">
                                 @foreach($newsCategories as $category)
                                     <a href="{{ route('categories.show', $category) }}" 
-                                       class="px-3.5 py-2.5 hover:bg-red-50 hover:text-red-950 text-gray-800 text-[13.5px] font-sans font-medium rounded-xl transition-all flex items-center justify-between group/cat">
-                                        <span class="leading-normal">{{ $category->name }}</span>
+                                       class="px-3.5 py-2.5 hover:bg-red-50 hover:text-red-950 text-gray-800 text-[15px] font-sans font-semibold tracking-normal rounded-xl transition-all flex items-center justify-between group/cat">
+                                        <span class="leading-snug">{{ $category->name }}</span>
                                         @if($category->slug === 'ujjain-news')
                                             <span class="inline-flex items-center gap-1 bg-red-50 text-red-600 border border-red-200/80 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs shrink-0">
                                                 <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
@@ -59,7 +59,7 @@
                                 @endforeach
 
                                 <div class="pt-1.5 mt-1 border-t border-gray-100">
-                                    <a href="{{ route('external.index') }}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#FE3813] hover:text-red-950 hover:bg-red-50/70 transition-colors flex items-center justify-between">
+                                    <a href="{{ route('external.index') }}" class="px-3.5 py-2.5 rounded-xl text-[13.5px] font-bold tracking-normal text-[#FE3813] hover:text-red-950 hover:bg-red-50/70 transition-colors flex items-center justify-between">
                                         <span>सभी समाचार (All News)</span>
                                         <span>&rarr;</span>
                                     </a>

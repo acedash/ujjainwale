@@ -34,9 +34,9 @@ export default {
                 'sand': '#E8E2D2'
             },
             fontFamily: {
-                sans: ['"Inter"', ...defaultTheme.fontFamily.sans],
-                serif: ['"Roboto"', ...defaultTheme.fontFamily.serif],
-                display: ['"Roboto"', ...defaultTheme.fontFamily.sans],
+                sans: ['"Inter"', '"Noto Sans Devanagari"', ...defaultTheme.fontFamily.sans],
+                serif: ['"Roboto"', '"Noto Sans Devanagari"', ...defaultTheme.fontFamily.serif],
+                display: ['"Roboto"', '"Noto Sans Devanagari"', ...defaultTheme.fontFamily.sans],
             },
             animation: {
                 'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
