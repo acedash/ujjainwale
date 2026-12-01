@@ -126,7 +126,7 @@
                      alt="{{ $title }}" 
                      referrerpolicy="no-referrer"
                      loading="lazy"
-                     onerror="this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
+                     onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
                      class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-700 ease-out">
             @elseif($isExternal)
                 <div class="absolute inset-0 bg-gray-200"></div>
@@ -164,7 +164,7 @@
                      alt="{{ $title }}" 
                      referrerpolicy="no-referrer"
                      loading="lazy"
-                     onerror="this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
+                     onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
                      class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-700 ease-out">
             @endif
             <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-500"></div>
@@ -190,7 +190,7 @@
                      alt="{{ $title }}" 
                      referrerpolicy="no-referrer"
                      loading="lazy"
-                     onerror="this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
+                     onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
                      class="w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-700 ease-out">
             @endif
         </a>
