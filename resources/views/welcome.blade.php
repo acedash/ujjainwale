@@ -940,99 +940,229 @@
         <!-- ============================================== -->
         <!-- 6. LOCAL BUSINESS DIRECTORY SHOWCASE         -->
         <!-- ============================================== -->
-        <section aria-label="Business Directory" class="bg-gradient-to-br from-slate-50 via-white to-red-50/20 rounded-3xl p-8 md:p-12 border border-slate-200/90 shadow-sm relative overflow-hidden">
-            <!-- Decorative Background Watermark -->
-            <div class="absolute -right-12 -bottom-12 opacity-5 pointer-events-none select-none font-display font-black text-9xl text-slate-900 uppercase">
-                Directory
+        <section aria-label="Business Directory" class="space-y-8">
+            <!-- Header Row -->
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between border-b border-gray-200 pb-6 gap-6">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 bg-red-50 border border-red-200/80 text-[#FE3813] px-3 py-0.5 rounded-full text-xs font-sans font-bold tracking-widest uppercase mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
+                        Ujjain Business Directory &middot; स्थानीय डायरेक्टरी
+                    </span>
+                    <h2 class="font-display font-black text-3xl md:text-4xl text-ink tracking-tight uppercase leading-tight mt-1">
+                        Discover Local Businesses &amp; Services
+                    </h2>
+                    <p class="font-sans text-sm md:text-base text-gray-600 font-light mt-2 leading-relaxed">
+                        Verified guide to trusted local professionals, sweet shops, temples, hotels, clinics, and services across Ujjain.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    <a href="{{ route('directory') }}" class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-ink border border-gray-200 font-bold px-5 py-2.5 rounded-xl shadow-2xs transition-all text-xs tracking-wider uppercase font-sans">
+                        <span>Explore All</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <a href="{{ route('directory.register') }}" class="inline-flex items-center gap-1.5 bg-[#FE3813] hover:bg-[#E02E0D] text-white font-bold px-5 py-2.5 rounded-xl shadow-sm shadow-red-500/20 transition-all text-xs tracking-wider uppercase font-sans hover:scale-[1.02]">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>List Business Free</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="max-w-4xl mb-10 relative z-10">
-                <span class="inline-flex items-center gap-2 bg-[#FE3813]/10 border border-[#FE3813]/25 text-[#FE3813] px-4 py-1.5 rounded-full text-xs font-sans font-black tracking-widest uppercase mb-3 shadow-sm">
-                    <span>★</span> Ujjain Business Directory &middot; स्थानीय डायरेक्टरी
-                </span>
-                <h2 class="font-display font-black text-3xl md:text-5xl text-ink tracking-tight uppercase leading-none mb-3">
-                    Discover Local Businesses &amp; Services
-                </h2>
-                <p class="font-sans text-base md:text-lg text-gray-700 font-light max-w-2xl">
-                    Your complete verified guide to famous sweet shops, temples, pandits, hotels, dharamshalas, doctors, transport, and commercial services across Ujjain.
-                </p>
+            <!-- Quick Discovery Tags -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                @foreach([
+                    ['label' => 'Temples & Pandits', 'search' => 'temple'],
+                    ['label' => 'Hotels & Stay', 'search' => 'hotel'],
+                    ['label' => 'Food & Sweets', 'search' => 'food'],
+                    ['label' => 'Hospitals & Clinics', 'search' => 'hospital'],
+                    ['label' => 'IT & Tech Services', 'search' => 'tech'],
+                    ['label' => 'Cabs & Travel', 'search' => 'cab'],
+                ] as $quickTag)
+                    <a href="{{ route('directory', ['search' => $quickTag['search']]) }}" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FE3813] hover:text-white hover:border-[#FE3813] text-gray-700 border border-gray-200/90 font-sans text-xs font-semibold transition-all shadow-2xs whitespace-nowrap shrink-0 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]/70"></span>
+                        {{ $quickTag['label'] }}
+                    </a>
+                @endforeach
             </div>
 
-            <!-- Quick Category Tags -->
-            <div class="flex flex-wrap gap-2 mb-10 relative z-10">
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
-                    🛕 Temples &amp; Pandits
-                </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
-                    🏨 Hotels &amp; Dharamshala
-                </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
-                    🍽️ Sweets &amp; Restaurants
-                </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
-                    🏥 Hospitals &amp; Clinics
-                </a>
-                <a href="{{ route('directory') }}" class="px-4 py-2 rounded-full bg-white hover:bg-[#FE3813] hover:text-white text-ink border border-slate-200 font-sans text-xs font-bold transition-all shadow-sm">
-                    🚗 Cabs &amp; Transport
-                </a>
-            </div>
-
-            <!-- Featured Businesses Grid -->
+            <!-- Featured Businesses Showcase -->
             @if($featuredBusinesses->isNotEmpty())
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 relative z-10">
-                    @foreach($featuredBusinesses as $business)
-                        @php
-                            $coverUrl = $business->getFirstMediaUrl('cover');
-                            $catName = $business->categories->first()?->name ?? 'Local Business';
-                        @endphp
-                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between group">
-                            <div>
-                                @if($coverUrl)
-                                    <div class="w-full h-32 rounded-xl overflow-hidden mb-3 bg-gray-100">
-                                        <img src="{{ $coverUrl }}" alt="{{ $business->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                @if($featuredBusinesses->count() === 1)
+                    @php
+                        $spotBusiness = $featuredBusinesses->first();
+                        $spotCover = $spotBusiness->getFirstMediaUrl('cover');
+                        $spotLogo = $spotBusiness->getFirstMediaUrl('logo');
+                        $spotCat = $spotBusiness->categories->first()?->name ?? 'Verified Business';
+                        $spotHood = $spotBusiness->neighborhoods->first()?->name ?? 'Ujjain';
+                        $spotPhone = $spotBusiness->phone ? preg_replace('/[^0-9+]/', '', $spotBusiness->phone) : null;
+                        $spotAvg = $spotBusiness->reviews_avg_rating ? number_format($spotBusiness->reviews_avg_rating, 1) : '5.0';
+                    @endphp
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Spotlight Featured Business Card (7 cols) -->
+                        <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-7 border border-gray-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
+                            <div class="flex flex-col sm:flex-row gap-5">
+                                <!-- Logo / Cover Thumbnail -->
+                                <a href="{{ route('directory.show', $spotBusiness) }}" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center shrink-0 shadow-2xs">
+                                    @if($spotCover)
+                                        <img src="{{ $spotCover }}" alt="{{ $spotBusiness->name }}" class="w-full h-full object-cover" onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }">
+                                    @elseif($spotLogo)
+                                        <img src="{{ $spotLogo }}" alt="{{ $spotBusiness->name }}" class="w-full h-full object-contain p-2.5" onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }">
+                                    @else
+                                        <div class="w-full h-full bg-gradient-to-br from-[#FE3813] to-[#C42B0D] flex items-center justify-center text-white font-extrabold text-2xl">
+                                            {{ strtoupper(substr($spotBusiness->name, 0, 2)) }}
+                                        </div>
+                                    @endif
+                                </a>
+
+                                <div class="flex-grow min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                                        @if($spotBusiness->status === 'claimed' || $spotBusiness->status === 'published')
+                                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                                                <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                                                Verified
+                                            </span>
+                                        @endif
+                                        <span class="text-[11px] font-semibold text-gray-600 bg-gray-100 px-2.5 py-0.5 rounded-full">
+                                            {{ str_replace('>', ' › ', $spotCat) }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-700 ml-auto">
+                                            <svg class="w-3.5 h-3.5 text-amber-500 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                            {{ $spotAvg }}
+                                        </span>
                                     </div>
-                                @endif
-                                <span class="text-[10px] font-sans font-bold text-gray-700 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider mb-2 inline-block">
-                                    {{ $catName }}
-                                </span>
-                                <h3 class="font-display font-bold text-lg text-ink group-hover:text-[#FE3813] transition-colors line-clamp-1 leading-tight mb-1">
-                                    {{ $business->name }}
-                                </h3>
-                                <p class="font-sans text-xs text-gray-500 line-clamp-2 font-light mb-3">
-                                    {{ $business->address }}
-                                </p>
+
+                                    <h3 class="font-display font-bold text-xl sm:text-2xl text-ink group-hover:text-[#FE3813] transition-colors leading-tight mb-1.5">
+                                        <a href="{{ route('directory.show', $spotBusiness) }}">{{ $spotBusiness->name }}</a>
+                                    </h3>
+
+                                    <p class="font-sans text-xs sm:text-sm text-gray-500 line-clamp-2 leading-relaxed flex items-start gap-1.5">
+                                        <svg class="w-4 h-4 text-[#FE3813] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        <span>{{ $spotBusiness->address ?: $spotHood . ', Ujjain' }}</span>
+                                    </p>
+                                </div>
                             </div>
 
-                            <a href="{{ route('directory.show', $business) }}" class="inline-flex items-center justify-between text-xs font-sans font-bold text-[#FE3813] hover:text-[#E02E0D] pt-3 border-t border-gray-100 transition-colors">
-                                <span>View Details</span>
-                                <span>&rarr;</span>
-                            </a>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-5 mt-5 border-t border-gray-100">
+                                <div class="flex items-center gap-2">
+                                    @if($spotPhone)
+                                        <a href="tel:{{ $spotPhone }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-ink font-bold text-xs transition-colors">
+                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                            Call Now
+                                        </a>
+                                    @endif
+                                    @if($spotBusiness->lat && $spotBusiness->lng)
+                                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ $spotBusiness->lat }},{{ $spotBusiness->lng }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-ink font-bold text-xs transition-colors">
+                                            Directions
+                                        </a>
+                                    @endif
+                                </div>
+
+                                <a href="{{ route('directory.show', $spotBusiness) }}" class="inline-flex items-center gap-1 text-xs font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors">
+                                    <span>View Full Profile</span>
+                                    <span>&rarr;</span>
+                                </a>
+                            </div>
                         </div>
-                    @endforeach
-                </div>
-            @endif
 
-            <!-- Direct Links / CTAs -->
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t-2 border-slate-200/80 relative z-10">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-[#FE3813]/15 text-[#FE3813] flex items-center justify-center font-bold text-lg border border-[#FE3813]/30">
-                        📍
+                        <!-- Grow Your Business Partner Card (5 cols) -->
+                        <div class="lg:col-span-5 bg-gradient-to-br from-slate-950 via-gray-900 to-[#1F3A4B] text-white rounded-2xl p-6 sm:p-7 shadow-md flex flex-col justify-between relative overflow-hidden">
+                            <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-[#FE3813]/20 blur-2xl pointer-events-none"></div>
+                            <div class="relative z-10">
+                                <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 text-white/90 text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-3">
+                                    For Local Businesses
+                                </span>
+                                <h3 class="font-display font-black text-xl sm:text-2xl text-white leading-snug mb-2">
+                                    Get Discovered Across Ujjain
+                                </h3>
+                                <p class="font-sans text-xs sm:text-sm text-gray-300 font-light leading-relaxed mb-5">
+                                    Add your shop, clinic, hotel, or professional service for free and connect directly via Call, WhatsApp, and Google Maps.
+                                </p>
+                            </div>
+                            <div class="relative z-10 flex flex-wrap items-center gap-3">
+                                <a href="{{ route('directory.register') }}" class="inline-flex items-center gap-1.5 bg-[#FE3813] hover:bg-[#E02E0D] text-white font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-xl shadow-md transition-all hover:scale-[1.02]">
+                                    + List Your Business
+                                </a>
+                                <a href="{{ route('directory') }}" class="inline-flex items-center gap-1 text-xs font-bold text-gray-200 hover:text-white transition-colors px-2 py-2">
+                                    Open Map Directory &rarr;
+                                </a>
+                            </div>
+                        </div>
                     </div>
+                @else
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-{{ min($featuredBusinesses->count(), 4) }} gap-6">
+                        @foreach($featuredBusinesses as $business)
+                            @php
+                                $coverUrl = $business->getFirstMediaUrl('cover');
+                                $logoUrl = $business->getFirstMediaUrl('logo');
+                                $catName = $business->categories->first()?->name ?? 'Local Business';
+                                $hoodName = $business->neighborhoods->first()?->name ?? 'Ujjain';
+                                $cleanPhone = $business->phone ? preg_replace('/[^0-9+]/', '', $business->phone) : null;
+                                $avgRating = $business->reviews_avg_rating ? number_format($business->reviews_avg_rating, 1) : '5.0';
+                            @endphp
+                            <div class="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-xs hover:shadow-md hover:border-gray-300/80 transition-all flex flex-col justify-between group">
+                                <div>
+                                    <div class="flex items-start gap-3.5 mb-3.5">
+                                        <a href="{{ route('directory.show', $business) }}" class="w-16 h-16 rounded-xl overflow-hidden border border-gray-100 bg-gray-50 flex items-center justify-center shrink-0">
+                                            @if($coverUrl)
+                                                <img src="{{ $coverUrl }}" alt="{{ $business->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }">
+                                            @elseif($logoUrl)
+                                                <img src="{{ $logoUrl }}" alt="{{ $business->name }}" class="w-full h-full object-contain p-1.5" onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }">
+                                            @else
+                                                <div class="w-full h-full bg-gradient-to-br from-slate-100 to-gray-200 flex items-center justify-center text-gray-500 font-extrabold text-lg">
+                                                    {{ strtoupper(substr($business->name, 0, 2)) }}
+                                                </div>
+                                            @endif
+                                        </a>
+                                        <div class="min-w-0 flex-grow">
+                                            <div class="flex items-center gap-1.5 mb-1">
+                                                <span class="text-[10px] font-bold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full truncate max-w-[130px]">
+                                                    {{ str_replace('>', ' › ', $catName) }}
+                                                </span>
+                                                <span class="inline-flex items-center gap-0.5 text-[11px] font-bold text-amber-600 ml-auto shrink-0">
+                                                    ★ {{ $avgRating }}
+                                                </span>
+                                            </div>
+                                            <h3 class="font-display font-bold text-base sm:text-lg text-ink group-hover:text-[#FE3813] transition-colors line-clamp-1 leading-tight">
+                                                <a href="{{ route('directory.show', $business) }}">{{ $business->name }}</a>
+                                            </h3>
+                                            <span class="text-[11px] text-gray-400 font-medium block mt-0.5 truncate">{{ $hoodName }}</span>
+                                        </div>
+                                    </div>
+
+                                    <p class="font-sans text-xs text-gray-500 line-clamp-2 leading-relaxed mb-4">
+                                        {{ $business->address ?: 'Ujjain, Madhya Pradesh' }}
+                                    </p>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-3 border-t border-gray-100 text-xs font-sans">
+                                    @if($cleanPhone)
+                                        <a href="tel:{{ $cleanPhone }}" class="font-semibold text-gray-600 hover:text-ink transition-colors flex items-center gap-1">
+                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                            Call
+                                        </a>
+                                    @else
+                                        <span class="text-[11px] text-emerald-700 font-semibold">Verified Listing</span>
+                                    @endif
+
+                                    <a href="{{ route('directory.show', $business) }}" class="font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors">
+                                        View Details &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            @else
+                <div class="bg-gradient-to-r from-slate-950 via-gray-900 to-[#1F3A4B] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
                     <div>
-                        <h4 class="font-sans font-bold text-sm text-ink">Own a business or service in Ujjain?</h4>
-                        <p class="font-sans text-xs text-gray-600">List your shop, clinic, or service in the verified Ujjain city directory.</p>
+                        <h3 class="font-display font-black text-xl sm:text-2xl text-white mb-1">List Your Business in Ujjain's Directory</h3>
+                        <p class="font-sans text-xs sm:text-sm text-gray-300 font-light">Reach thousands of daily readers, locals, and pilgrims across Ujjain.</p>
                     </div>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                    <a href="{{ route('directory') }}" class="w-full sm:w-auto text-center bg-ink hover:bg-gray-800 text-white font-black px-6 py-3 rounded-full shadow-sm transition-all text-xs tracking-wider uppercase font-sans">
-                        Browse All Businesses &rarr;
-                    </a>
-                    <a href="{{ route('directory.register') }}" class="w-full sm:w-auto text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-6 py-3 rounded-full shadow-md shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:shadow-lg hover:-translate-y-0.5">
+                    <a href="{{ route('directory.register') }}" class="bg-[#FE3813] hover:bg-[#E02E0D] text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-xl shadow-md transition-all shrink-0">
                         + List Business Free
                     </a>
                 </div>
-            </div>
+            @endif
         </section>
 
     </div>

@@ -156,8 +156,11 @@ class HomeController extends Controller
         $category3 = $activeCategories->get(2);
 
         // 4. Yellow Pages / Local Businesses Showcase
-        $featuredBusinesses = Business::with(['categories', 'neighborhoods'])
-            ->where('status', '!=', 'pending_review')
+        $featuredBusinesses = Business::with(['categories', 'neighborhoods', 'media'])
+            ->withCount(['reviews' => fn ($q) => $q->where('is_approved', true)])
+            ->withAvg(['reviews' => fn ($q) => $q->where('is_approved', true)], 'rating')
+            ->whereNotIn('status', ['pending_review', 'rejected'])
+            ->latest('is_featured')
             ->latest()
             ->take(4)
             ->get();
