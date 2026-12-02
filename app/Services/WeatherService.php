@@ -15,30 +15,40 @@ class WeatherService
     private const CACHE_TTL_SECONDS = 1800;
 
     /**
-     * Coordinates for Indore, Madhya Pradesh.
+     * Coordinates for Ujjain, Madhya Pradesh.
      */
-    private const INDORE_LAT = 22.7196;
+    private const UJJAIN_LAT = 23.1765;
 
-    private const INDORE_LON = 75.8577;
+    private const UJJAIN_LON = 75.7885;
 
     /**
-     * Get the current weather for Indore.
+     * Get the current weather for Ujjain.
      *
      * @return array{temp: int, city: string, weather_code: int, is_day: int}
      */
-    public function getIndoreWeather(): array
+    public function getUjjainWeather(): array
     {
-        $cacheKey = 'weather_indore_current';
+        $cacheKey = 'weather_ujjain_current';
 
         try {
             return Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function (): array {
                 return $this->fetchFromApi();
             });
         } catch (Exception $e) {
-            Log::warning('Failed to retrieve Indore weather: '.$e->getMessage());
+            Log::warning('Failed to retrieve Ujjain weather: '.$e->getMessage());
 
             return $this->fallbackWeather();
         }
+    }
+
+    /**
+     * Backward-compatible alias for fetching city weather.
+     *
+     * @return array{temp: int, city: string, weather_code: int, is_day: int}
+     */
+    public function getIndoreWeather(): array
+    {
+        return $this->getUjjainWeather();
     }
 
     /**
@@ -50,8 +60,8 @@ class WeatherService
     {
         try {
             $response = Http::timeout(3)->get('https://api.open-meteo.com/v1/forecast', [
-                'latitude' => self::INDORE_LAT,
-                'longitude' => self::INDORE_LON,
+                'latitude' => self::UJJAIN_LAT,
+                'longitude' => self::UJJAIN_LON,
                 'current' => 'temperature_2m,weather_code,is_day',
             ]);
 
@@ -65,7 +75,7 @@ class WeatherService
 
                 return [
                     'temp' => $temp,
-                    'city' => 'Indore',
+                    'city' => 'Ujjain',
                     'weather_code' => $code,
                     'is_day' => $isDay,
                 ];
@@ -86,7 +96,7 @@ class WeatherService
     {
         return [
             'temp' => 26,
-            'city' => 'Indore',
+            'city' => 'Ujjain',
             'weather_code' => 0,
             'is_day' => 1,
         ];

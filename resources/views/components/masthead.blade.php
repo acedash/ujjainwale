@@ -11,12 +11,12 @@
                          class="h-14 sm:h-16 md:h-20 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-xs">
                 </a>
                 
-                <!-- Weather / Date (Real Indore Temperature) -->
+                <!-- Weather / Date (Real Ujjain Temperature) -->
                 <div class="hidden sm:flex flex-col border-l border-gray-200 pl-3.5 sm:pl-4 py-0.5 relative z-50">
                     <span class="text-[10px] font-sans font-bold text-gray-400 uppercase tracking-widest">{{ now()->format('l, M j') }}</span>
                     <span class="text-xs font-sans font-bold text-ink flex items-center gap-1.5 mt-0.5">
                         <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
-                        <span>{{ $weather['temp'] ?? 26 }}°C {{ $weather['city'] ?? 'Indore' }}</span>
+                        <span>{{ $weather['temp'] ?? 26 }}°C {{ $weather['city'] ?? 'Ujjain' }}</span>
                     </span>
                 </div>
             </div>
@@ -193,7 +193,7 @@
                     <span>{{ now()->format('l, M j') }}</span>
                     <span class="flex items-center gap-1.5 text-ink">
                         <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
-                        {{ $weather['temp'] ?? 26 }}°C {{ $weather['city'] ?? 'Indore' }}
+                        {{ $weather['temp'] ?? 26 }}°C {{ $weather['city'] ?? 'Ujjain' }}
                     </span>
                 </div>
                 <a href="{{ route('home') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('home') ? 'font-bold text-[#FE3813]' : '' }}">Home</a>

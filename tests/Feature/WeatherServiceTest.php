@@ -17,10 +17,10 @@ class WeatherServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Cache::forget('weather_indore_current');
+        Cache::forget('weather_ujjain_current');
     }
 
-    public function test_it_fetches_and_caches_indore_weather(): void
+    public function test_it_fetches_and_caches_ujjain_weather(): void
     {
         Http::fake([
             'https://api.open-meteo.com/*' => Http::response([
@@ -33,12 +33,17 @@ class WeatherServiceTest extends TestCase
         ]);
 
         $service = new WeatherService;
-        $weather = $service->getIndoreWeather();
+        $weather = $service->getUjjainWeather();
 
         $this->assertSame(28, $weather['temp']);
-        $this->assertSame('Indore', $weather['city']);
+        $this->assertSame('Ujjain', $weather['city']);
         $this->assertSame(1, $weather['weather_code']);
-        $this->assertTrue(Cache::has('weather_indore_current'));
+        $this->assertTrue(Cache::has('weather_ujjain_current'));
+
+        Http::assertSent(function ($request): bool {
+            return (float) ($request->data()['latitude'] ?? 0) === 23.1765
+                && (float) ($request->data()['longitude'] ?? 0) === 75.7885;
+        });
     }
 
     public function test_it_falls_back_gracefully_when_weather_api_fails(): void
@@ -48,14 +53,14 @@ class WeatherServiceTest extends TestCase
         ]);
 
         $service = new WeatherService;
-        $weather = $service->getIndoreWeather();
+        $weather = $service->getUjjainWeather();
 
-        $this->assertSame('Indore', $weather['city']);
+        $this->assertSame('Ujjain', $weather['city']);
         $this->assertIsInt($weather['temp']);
         $this->assertSame(26, $weather['temp']);
     }
 
-    public function test_masthead_component_includes_indore_weather(): void
+    public function test_masthead_component_includes_ujjain_weather(): void
     {
         Http::fake([
             'https://api.open-meteo.com/*' => Http::response([
@@ -70,10 +75,10 @@ class WeatherServiceTest extends TestCase
         $component = new Masthead;
 
         $this->assertSame(25, $component->weather['temp']);
-        $this->assertSame('Indore', $component->weather['city']);
+        $this->assertSame('Ujjain', $component->weather['city']);
 
         $view = $this->component(Masthead::class);
-        $view->assertSee('25°C Indore');
+        $view->assertSee('25°C Ujjain');
     }
 
     public function test_masthead_news_dropdown_deduplicates_categories_and_excludes_invalid_slugs(): void

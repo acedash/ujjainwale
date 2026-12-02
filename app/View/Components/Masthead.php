@@ -31,7 +31,7 @@ class Masthead extends Component
     public function __construct(?WeatherService $weatherService = null)
     {
         $weatherService ??= app(WeatherService::class);
-        $this->weather = $weatherService->getIndoreWeather();
+        $this->weather = $weatherService->getUjjainWeather();
         $this->newsCategories = $this->resolveNewsCategories();
     }
 
