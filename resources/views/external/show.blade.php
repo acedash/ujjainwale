@@ -1,60 +1,263 @@
-<x-app-layout>
-    <article class="w-full bg-gray-50 min-h-screen pb-24">
-        <!-- Hero Section -->
-        <header class="relative w-full min-h-[400px] md:min-h-[480px] py-16 md:py-24 flex items-center justify-center">
-            @if($headline->thumbnail_url)
-                <div class="absolute inset-0 z-0">
-                    <img src="{{ $headline->thumbnail_url }}" alt="{{ $headline->title }}" class="w-full h-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30"></div>
-                </div>
-            @else
-                <div class="absolute inset-0 z-0 bg-ink">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
-                </div>
-            @endif
+@php
+    $sourceName = $headline->newsSource?->name ?? 'News Source';
+    $publishedAt = $headline->published_at ?? $headline->fetched_at;
+    $publishedDate = $publishedAt?->format('M j, Y') ?? 'Recent';
+    $publishedRelative = $publishedAt?->diffForHumans();
+    $firstCategory = $headline->categories->first();
+    $shareUrl = urlencode(url()->current());
+    $shareText = urlencode($headline->title . ' - Read on Ujjain734: ');
+@endphp
 
-            <div class="relative z-10 w-full max-w-4xl px-6 text-center">
-                <span class="inline-flex items-center gap-2 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold text-white uppercase tracking-widest mb-5 border border-white/20 shadow-sm">
-                    Aggregated Briefing
-                </span>
-                
-                <h1 class="font-display font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white leading-snug sm:leading-relaxed md:leading-[1.5] lg:leading-[1.55] tracking-normal mb-5 drop-shadow-lg">
-                    {{ $headline->title }}
-                </h1>
+<x-app-layout :title="$headline->title" :description="$headline->ai_summary ?: Str::limit(strip_tags($headline->original_snippet), 160)" :image="$headline->thumbnail_url">
+    <div class="bg-gray-50/70 min-h-screen pb-24 font-sans">
 
-                <div class="font-sans text-xs md:text-sm text-gray-300 flex items-center justify-center gap-3 uppercase tracking-wider font-semibold drop-shadow">
-                    <span>{{ ($headline->published_at ?? $headline->fetched_at)?->format('M d, Y') }}</span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-city-accent"></span>
-                    <span>2 Min Read</span>
-                </div>
+        <!-- Breadcrumbs Navigation -->
+        <nav class="bg-white border-b border-gray-100 py-3.5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <ol class="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500">
+                    <li>
+                        <a href="{{ route('home') }}" class="hover:text-[#FE3813] transition-colors flex items-center gap-1 font-medium">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                            Home
+                        </a>
+                    </li>
+                    <li class="text-gray-300">/</li>
+                    <li>
+                        <a href="{{ route('external.index') }}" class="hover:text-[#FE3813] transition-colors font-medium">
+                            Live News
+                        </a>
+                    </li>
+                    @if($firstCategory)
+                        <li class="text-gray-300">/</li>
+                        <li>
+                            <a href="{{ route('external.index', ['category' => $firstCategory->slug]) }}" class="hover:text-[#FE3813] transition-colors font-medium text-gray-600">
+                                {{ str_replace('उज्जैन>', '', $firstCategory->name) }}
+                            </a>
+                        </li>
+                    @endif
+                    <li class="text-gray-300">/</li>
+                    <li class="font-semibold text-ink truncate max-w-[200px] sm:max-w-md">
+                        {{ $headline->title }}
+                    </li>
+                </ol>
             </div>
-        </header>
+        </nav>
 
-        <!-- Content Section (Clean Card) -->
-        <div class="relative z-20 max-w-2xl mx-auto px-8 py-10 -mt-16 bg-white rounded-3xl shadow-xl border border-gray-100">
-            @if($headline->ai_summary)
-                <div class="mb-10 p-6 rounded-2xl bg-blue-50 border border-blue-100 relative">
-                    <div class="absolute -top-3 left-6 bg-white px-3 py-0.5 rounded-full border border-blue-100 shadow-sm flex items-center gap-1.5 text-blue-600">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        <span class="font-sans font-bold text-[10px] uppercase tracking-widest">AI Summary</span>
+        <!-- Main News Container -->
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-10">
+
+            <!-- 2-Column Editorial Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+                <!-- Left / Main News Column (8 Cols) -->
+                <div class="lg:col-span-8 space-y-8">
+
+                    <!-- Left-Aligned News Header -->
+                    <header class="text-left">
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <span class="inline-flex items-center gap-1.5 bg-red-50 text-[#FE3813] border border-red-200/80 px-3 py-1 rounded-full text-[11px] font-bold tracking-widest uppercase">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813] animate-pulse"></span>
+                                Live &middot; {{ $sourceName }}
+                            </span>
+
+                            @foreach($headline->categories->take(3) as $cat)
+                                <a href="{{ route('external.index', ['category' => $cat->slug]) }}" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 px-3 py-1 rounded-full text-xs font-semibold transition-colors">
+                                    {{ str_replace('उज्जैन>', '', $cat->name) }}
+                                </a>
+                            @endforeach
+                        </div>
+
+                        <h1 class="font-display font-black text-3xl sm:text-4xl md:text-5xl text-ink leading-snug sm:leading-[1.32] tracking-tight mb-5">
+                            {{ $headline->title }}
+                        </h1>
+
+                        <!-- Meta & Share Strip -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-y border-gray-200/80">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-2xs shrink-0 uppercase">
+                                    {{ substr($sourceName, 0, 1) }}
+                                </div>
+                                <div>
+                                    <div class="font-bold text-sm text-ink flex items-center gap-1.5">
+                                        <span>{{ $sourceName }}</span>
+                                        <span class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200/70">Reported</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                                        <span>{{ $publishedDate }}</span>
+                                        @if($publishedRelative)
+                                            <span>&middot;</span>
+                                            <span>{{ $publishedRelative }}</span>
+                                        @endif
+                                        <span>&middot;</span>
+                                        <span>{{ $headline->reading_time }} min read</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Share Actions -->
+                            <div class="flex items-center gap-2" x-data="{ copied: false }">
+                                <a href="https://wa.me/?text={{ $shareText }}{{ $shareUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white text-xs font-bold transition-all shadow-2xs">
+                                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
+                                    <span>WhatsApp</span>
+                                </a>
+
+                                <div class="relative">
+                                    <button type="button" @click="navigator.clipboard.writeText(window.location.href); copied = true; setTimeout(() => copied = false, 2000);" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-100 text-ink border border-gray-200 text-xs font-bold transition-colors shadow-2xs">
+                                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <span>Copy Link</span>
+                                    </button>
+                                    <div x-show="copied" x-transition.opacity style="display:none;" class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-ink text-white text-[11px] font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap shadow-md">
+                                        Link copied!
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Clean News Image -->
+                    @if($headline->thumbnail_url)
+                        <figure class="rounded-3xl overflow-hidden bg-gray-100 border border-gray-200/80 shadow-md">
+                            <img src="{{ $headline->thumbnail_url }}"
+                                 alt="{{ $headline->title }}"
+                                 referrerpolicy="no-referrer"
+                                 onerror="this.onerror=null; this.closest('figure').style.display='none';"
+                                 class="w-full max-h-[480px] object-cover">
+                            <figcaption class="bg-white px-5 py-2.5 text-[11px] text-gray-500 font-medium border-t border-gray-100 flex items-center justify-between">
+                                <span>Visual courtesy: {{ $sourceName }}</span>
+                                <span class="text-gray-400">Ujjain734 Live Desk</span>
+                            </figcaption>
+                        </figure>
+                    @endif
+
+                    <!-- News Briefing Content Card -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-10 md:p-12 border border-gray-200/70 shadow-xs">
+                        @if($headline->ai_summary)
+                            <div class="mb-8 p-5 sm:p-6 rounded-2xl bg-red-50/60 border border-red-200/70 relative">
+                                <div class="flex items-center gap-2 text-[#FE3813] mb-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    <span class="font-sans font-bold text-xs uppercase tracking-widest">Quick Summary &middot; मुख्य बिंदु</span>
+                                </div>
+                                <p class="font-sans font-medium text-base sm:text-lg text-ink leading-relaxed m-0">
+                                    {{ $headline->ai_summary }}
+                                </p>
+                            </div>
+                        @endif
+
+                        @if($headline->formatted_snippet)
+                            <div class="article-prose max-w-none">
+                                {!! $headline->formatted_snippet !!}
+                            </div>
+                        @else
+                            <p class="font-sans text-base text-gray-600 leading-relaxed">
+                                Full coverage of this report is published directly by {{ $sourceName }}. Click below to view the complete original article.
+                            </p>
+                        @endif
+
+                        <!-- Publisher Attribution & CTA Footer -->
+                        <div class="mt-10 pt-8 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">Original Source</span>
+                                <span class="text-sm font-bold text-ink">Reported by {{ $sourceName }}</span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <a href="{{ route('external.index') }}" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-ink font-bold text-xs transition-colors">
+                                    &larr; All Live News
+                                </a>
+                                <a href="{{ $headline->source_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-sans text-xs sm:text-sm font-bold text-white bg-[#FE3813] hover:bg-[#E02E0D] transition-all shadow-md shadow-red-500/20 hover:scale-[1.02] py-3 px-6 rounded-xl">
+                                    <span>Read on {{ $sourceName }}</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                </a>
+                            </div>
+                        </div>
                     </div>
-                    <p class="font-sans font-medium text-lg text-ink leading-relaxed m-0">{{ $headline->ai_summary }}</p>
+
                 </div>
-            @endif
-            
-            <div class="article-prose max-w-none mb-10">
-                {!! nl2br(e($headline->original_snippet)) !!}
+
+                <!-- Right Sidebar (4 Cols) -->
+                <aside class="lg:col-span-4 space-y-6">
+
+                    <!-- More Ujjain News -->
+                    @if(isset($relatedHeadlines) && $relatedHeadlines->isNotEmpty())
+                        <div class="bg-white rounded-3xl p-6 border border-gray-200/70 shadow-xs">
+                            <div class="flex items-center justify-between pb-3 mb-5 border-b border-gray-100">
+                                <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+                                    <span class="w-1.5 h-5 bg-[#FE3813] rounded-full inline-block"></span>
+                                    More Live News
+                                </h3>
+                                <a href="{{ route('external.index') }}" class="text-xs font-bold text-[#FE3813] hover:underline">All &rarr;</a>
+                            </div>
+
+                            <div class="space-y-4 divide-y divide-gray-100">
+                                @foreach($relatedHeadlines as $rel)
+                                    @php
+                                        $relSource = $rel->newsSource?->name ?? 'News';
+                                        $relTime = ($rel->published_at ?? $rel->fetched_at)?->diffForHumans();
+                                    @endphp
+                                    <article class="flex items-start gap-3.5 pt-4 first:pt-0 group">
+                                        <a href="{{ route('external.show', $rel) }}" class="w-20 h-20 rounded-xl overflow-hidden bg-white shrink-0 block border border-gray-100">
+                                            @if($rel->thumbnail_url)
+                                                <img src="{{ $rel->thumbnail_url }}"
+                                                     alt="{{ $rel->title }}"
+                                                     loading="lazy"
+                                                     referrerpolicy="no-referrer"
+                                                     onerror="this.onerror=null; this.className='w-full h-full object-contain p-1.5 bg-white'; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
+                                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                            @else
+                                                <img src="{{ asset('images/ujjain-wale.jpeg') }}" alt="{{ $rel->title }}" class="w-full h-full object-contain p-1.5 bg-white">
+                                            @endif
+                                        </a>
+                                        <div class="min-w-0 flex-grow">
+                                            <span class="text-[10px] font-bold text-[#FE3813] uppercase tracking-wider block mb-0.5 truncate">
+                                                {{ $relSource }}
+                                            </span>
+                                            <h4 class="font-display font-bold text-sm text-ink group-hover:text-[#FE3813] transition-colors line-clamp-2 leading-snug mb-1">
+                                                <a href="{{ route('external.show', $rel) }}">{{ $rel->title }}</a>
+                                            </h4>
+                                            @if($relTime)
+                                                <span class="text-[11px] text-gray-400">{{ $relTime }}</span>
+                                            @endif
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- News Categories Widget -->
+                    @if(isset($categories) && $categories->isNotEmpty())
+                        <div class="bg-white rounded-3xl p-6 border border-gray-200/70 shadow-xs">
+                            <h3 class="font-display font-bold text-base text-ink pb-3 mb-4 border-b border-gray-100">
+                                News Topics &middot; विषय
+                            </h3>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($categories as $cat)
+                                    <a href="{{ route('external.index', ['category' => $cat->slug]) }}" class="px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-[#FE3813] hover:text-white text-gray-700 border border-gray-200/70 text-xs font-semibold transition-colors">
+                                        {{ str_replace('उज्जैन>', '', $cat->name) }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    <!-- Business Directory Mini CTA -->
+                    <div class="bg-gradient-to-br from-slate-950 via-gray-900 to-[#1F3A4B] text-white rounded-3xl p-6 shadow-md relative overflow-hidden">
+                        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-[#FE3813]/20 blur-2xl pointer-events-none"></div>
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-white/75 block mb-2">Ujjain734 Directory</span>
+                        <h4 class="font-display font-bold text-lg text-white leading-snug mb-2">
+                            Discover Trusted Businesses in Ujjain
+                        </h4>
+                        <p class="text-xs text-gray-300 font-light leading-relaxed mb-4">
+                            Find verified local shops, temples, hotels, clinics, and services near you.
+                        </p>
+                        <a href="{{ route('directory') }}" class="inline-flex items-center gap-1.5 bg-[#FE3813] hover:bg-[#E02E0D] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all">
+                            Browse Directory &rarr;
+                        </a>
+                    </div>
+
+                </aside>
+
             </div>
-            
-            <div class="flex flex-col sm:flex-row items-center justify-between pt-8 border-t border-gray-100 gap-4">
-                <a href="/" class="text-sm font-bold text-gray-400 hover:text-ink transition-colors uppercase tracking-widest order-2 sm:order-1">
-                    &larr; Back
-                </a>
-                <a href="{{ $headline->source_url }}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center font-sans text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 flex items-center justify-center gap-2 py-3 px-8 rounded-full order-1 sm:order-2">
-                    Read on {{ $headline->newsSource->name }}
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                </a>
-            </div>
-        </div>
-    </article>
+        </article>
+    </div>
 </x-app-layout>

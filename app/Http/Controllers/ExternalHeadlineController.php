@@ -34,6 +34,34 @@ class ExternalHeadlineController extends Controller
     {
         $headline->load(['newsSource', 'categories']);
 
-        return view('external.show', compact('headline'));
+        $categoryIds = $headline->categories->pluck('id');
+
+        $relatedHeadlines = ExternalHeadline::with(['newsSource', 'categories'])
+            ->where('id', '!=', $headline->id)
+            ->when($categoryIds->isNotEmpty(), function ($query) use ($categoryIds) {
+                $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds));
+            })
+            ->latest('published_at')
+            ->take(5)
+            ->get();
+
+        if ($relatedHeadlines->count() < 5) {
+            $excludeIds = $relatedHeadlines->pluck('id')->push($headline->id);
+            $fallback = ExternalHeadline::with(['newsSource', 'categories'])
+                ->whereNotIn('id', $excludeIds)
+                ->latest('published_at')
+                ->take(5 - $relatedHeadlines->count())
+                ->get();
+            $relatedHeadlines = $relatedHeadlines->concat($fallback);
+        }
+
+        $categories = Category::has('externalHeadlines')
+            ->whereIn('type', ['news', 'both'])
+            ->whereNotIn('slug', ['makhapashhatha'])
+            ->orderByRaw("slug = 'ujjain-news' DESC, name ASC")
+            ->take(8)
+            ->get();
+
+        return view('external.show', compact('headline', 'relatedHeadlines', 'categories'));
     }
 }
