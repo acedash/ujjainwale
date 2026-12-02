@@ -9,6 +9,7 @@ use App\Services\FacebookService;
 use App\Services\HeadlineCategorizerService;
 use Exception;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use SimplePie\SimplePie;
@@ -120,8 +121,22 @@ class FetchExternalHeadlines extends Command
         }
 
         $feed = new SimplePie;
-        $feed->set_feed_url($source->feed_url);
         $feed->enable_cache(false);
+
+        if (str_starts_with($source->feed_url, 'http')) {
+            $response = Http::timeout(20)
+                ->withHeaders(['User-Agent' => 'Ujjain734Bot/1.0 (+https://ujjain734.com)'])
+                ->get($source->feed_url);
+
+            if (! $response->successful()) {
+                return 0;
+            }
+
+            $feed->set_raw_data($response->body());
+        } else {
+            $feed->set_feed_url($source->feed_url);
+        }
+
         $feed->init();
 
         $added = 0;
@@ -142,11 +157,15 @@ class FetchExternalHeadlines extends Command
                     continue;
                 }
 
-                $snippet = strip_tags($item->get_description() ?? '');
+                $rawContent = (string) ($item->get_content() ?: $item->get_description() ?: '');
+                $snippet = trim(html_entity_decode(strip_tags($rawContent), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
 
                 $thumbnail = null;
                 if ($enclosure = $item->get_enclosure()) {
-                    $thumbnail = $enclosure->get_link();
+                    $thumbnail = $enclosure->get_link() ?: $enclosure->get_thumbnail();
+                }
+                if (! $thumbnail && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawContent, $imgMatch)) {
+                    $thumbnail = html_entity_decode($imgMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 }
 
                 $headline = ExternalHeadline::create([

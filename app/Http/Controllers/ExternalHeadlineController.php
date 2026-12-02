@@ -19,6 +19,10 @@ class ExternalHeadlineController extends Controller
             });
         }
 
+        if ($request->query('source') === 'facebook') {
+            $query->fromFacebook();
+        }
+
         $headlines = $query->paginate(21)->withQueryString();
 
         $categories = Category::has('externalHeadlines')

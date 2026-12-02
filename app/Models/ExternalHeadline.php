@@ -41,6 +41,14 @@ class ExternalHeadline extends Model
     }
 
     /**
+     * Scope headlines belonging to Facebook Page or Facebook Group sources.
+     */
+    public function scopeFromFacebook(Builder $query): Builder
+    {
+        return $query->whereHas('newsSource', fn (Builder $q) => $q->facebookSources());
+    }
+
+    /**
      * Scope headlines to Ujjain-related news by category tag or city keywords.
      */
     public function scopeUjjainRelated(Builder $query): Builder

@@ -7,13 +7,29 @@ use App\Models\Article;
 use App\Models\Business;
 use App\Models\ExternalHeadline;
 use App\Models\Neighborhood;
+use App\Models\NewsSource;
 
 class HomeController extends Controller
 {
     public function index()
     {
+        // 0. Reserve latest Ujjainwale FB / Facebook posts exclusively for the Ujjainwale FB section
+        $ujjainwaleFbSource = NewsSource::facebookSources()
+            ->where('active', true)
+            ->orderByRaw("CASE WHEN name LIKE '%Ujjainwale%' THEN 0 ELSE 1 END, id ASC")
+            ->first();
+
+        $ujjainwaleFbHeadlines = ExternalHeadline::with(['categories', 'newsSource'])
+            ->fromFacebook()
+            ->latest('published_at')
+            ->take(6)
+            ->get();
+
+        $usedExternalIds = $ujjainwaleFbHeadlines->pluck('id')->toArray();
+
         // 1. Hero Carousel Items (Latest 4 live news + latest 2 /blog stories, sorted newest-first)
         $latestExternal = ExternalHeadline::with(['categories', 'newsSource'])
+            ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
             ->take(4)
             ->get();
@@ -28,7 +44,7 @@ class HomeController extends Controller
 
         if ($heroPool->count() < 6) {
             $moreExternal = ExternalHeadline::with(['categories', 'newsSource'])
-                ->whereNotIn('id', $latestExternal->pluck('id'))
+                ->whereNotIn('id', array_merge($usedExternalIds, $latestExternal->pluck('id')->toArray()))
                 ->latest('published_at')
                 ->take(6 - $heroPool->count())
                 ->get();
@@ -51,7 +67,10 @@ class HomeController extends Controller
             ->values();
 
         $usedArticleIds = $heroItems->whereInstanceOf(Article::class)->pluck('id')->toArray();
-        $usedExternalIds = $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray();
+        $usedExternalIds = array_values(array_unique(array_merge(
+            $usedExternalIds,
+            $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray()
+        )));
 
         // 2. Breaking News (Strictly Ujjain-related news, never duplicating Hero items)
         $breakingNews = ExternalHeadline::with(['categories', 'newsSource'])
@@ -114,6 +133,8 @@ class HomeController extends Controller
             'featuredBusinesses',
             'neighborhoods',
             'latestHeadlines',
+            'ujjainwaleFbHeadlines',
+            'ujjainwaleFbSource',
             'advertisements'
         ));
     }

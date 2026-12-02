@@ -175,4 +175,113 @@ class FacebookFeedFetchTest extends TestCase
         $this->assertTrue($source->active);
         $this->assertSame(1, ExternalHeadline::where('guid', 'fb_5544332211_77')->count());
     }
+
+    public function test_fetch_headlines_imports_ujjainwale_group_rss_feed_with_embedded_image_thumbnail(): void
+    {
+        config(['summarizer.provider' => 'fallback']);
+
+        $source = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $source->update([
+            'feed_url' => 'https://rss.app/feeds/ujjainwale-group.xml',
+            'active' => true,
+        ]);
+
+        $rssXml = <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>UjjainWale Facebook Group</title>
+    <link>https://www.facebook.com/groups/UjjainWale</link>
+    <item>
+      <guid>https://www.facebook.com/groups/UjjainWale/permalink/123456789/</guid>
+      <title>उज्जैनवाले ग्रुप: रामघाट पर संध्या आरती में उमड़ा जनसैलाब</title>
+      <link>https://www.facebook.com/groups/UjjainWale/permalink/123456789/</link>
+      <pubDate>Wed, 02 Dec 2026 11:30:00 +0000</pubDate>
+      <description><![CDATA[<p>उज्जैन में शाम की शिप्रा आरती का मनमोहक दृश्य।</p><img src="https://example.com/group-photo.jpg" alt="Ramghat">]]></description>
+    </item>
+  </channel>
+</rss>
+XML;
+
+        Http::fake([
+            'https://rss.app/feeds/ujjainwale-group.xml' => Http::response($rssXml, 200, [
+                'Content-Type' => 'application/xml; charset=UTF-8',
+            ]),
+        ]);
+
+        $this->artisan('app:fetch-headlines')->assertSuccessful();
+
+        $headline = ExternalHeadline::where('news_source_id', $source->id)->first();
+        $this->assertNotNull($headline);
+        $this->assertSame('उज्जैनवाले ग्रुप: रामघाट पर संध्या आरती में उमड़ा जनसैलाब', $headline->title);
+        $this->assertSame('https://example.com/group-photo.jpg', $headline->thumbnail_url);
+        $this->assertStringContainsString('शिप्रा आरती', $headline->original_snippet);
+    }
+
+    public function test_homepage_displays_ujjainwale_fb_section_without_duplicating_other_sections(): void
+    {
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $regularSource = NewsSource::factory()->create(['name' => 'Bhasker']);
+
+        $fbPost = ExternalHeadline::create([
+            'news_source_id' => $fbSource->id,
+            'title' => 'Ujjainwale FB Exclusive Community Update',
+            'original_snippet' => 'Posted inside UjjainWale group.',
+            'source_url' => 'https://www.facebook.com/groups/UjjainWale/posts/555',
+            'guid' => 'fb-group-post-555',
+            'published_at' => now(),
+            'fetched_at' => now(),
+        ]);
+
+        $regularHeadline = ExternalHeadline::create([
+            'news_source_id' => $regularSource->id,
+            'title' => 'उज्जैन नगर निगम बजट सत्र शुरू',
+            'source_url' => 'https://example.com/regular-news',
+            'guid' => 'regular-news-1',
+            'published_at' => now()->subMinute(),
+            'fetched_at' => now(),
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Ujjainwale FB');
+        $response->assertSee('https://www.facebook.com/groups/UjjainWale', false);
+        $response->assertSee($fbPost->title);
+        $response->assertViewHas('ujjainwaleFbHeadlines', fn ($items) => $items->pluck('id')->contains($fbPost->id));
+        $response->assertViewHas('heroItems', fn ($items) => ! $items->whereInstanceOf(ExternalHeadline::class)->pluck('id')->contains($fbPost->id));
+        $response->assertViewHas('breakingNews', fn ($items) => ! $items->pluck('id')->contains($fbPost->id));
+        $response->assertViewHas('latestHeadlines', fn ($items) => ! $items->pluck('id')->contains($fbPost->id));
+        $this->assertNotNull($regularHeadline);
+    }
+
+    public function test_trending_page_filters_ujjainwale_fb_source(): void
+    {
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $regularSource = NewsSource::factory()->create(['name' => 'Dainik']);
+
+        ExternalHeadline::create([
+            'news_source_id' => $fbSource->id,
+            'title' => 'Ujjainwale FB Community Alert',
+            'source_url' => 'https://www.facebook.com/groups/UjjainWale/posts/900',
+            'guid' => 'fb-filter-900',
+            'published_at' => now(),
+            'fetched_at' => now(),
+        ]);
+
+        ExternalHeadline::create([
+            'news_source_id' => $regularSource->id,
+            'title' => 'General Newspaper Headline',
+            'source_url' => 'https://example.com/general',
+            'guid' => 'general-filter-901',
+            'published_at' => now(),
+            'fetched_at' => now(),
+        ]);
+
+        $response = $this->get(route('external.index', ['source' => 'facebook']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Ujjainwale FB Community Alert');
+        $response->assertDontSee('General Newspaper Headline');
+    }
 }

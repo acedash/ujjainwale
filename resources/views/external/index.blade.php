@@ -17,8 +17,12 @@
         @if(isset($categories) && $categories->isNotEmpty())
             <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-8 border-b border-gray-200 scrollbar-none">
                 <a href="{{ route('external.index') }}" 
-                   class="px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider font-bold transition-colors whitespace-nowrap {{ !request('category') ? 'bg-ink text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                   class="px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider font-bold transition-colors whitespace-nowrap {{ !request('category') && !request('source') ? 'bg-ink text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
                     All News
+                </a>
+                <a href="{{ route('external.index', ['source' => 'facebook']) }}" 
+                   class="px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider font-bold transition-colors whitespace-nowrap {{ request('source') === 'facebook' ? 'bg-[#1877F2] text-white shadow-sm' : 'bg-blue-50 text-[#1877F2] hover:bg-blue-100 border border-blue-200' }}">
+                    Ujjainwale FB
                 </a>
                 @foreach($categories as $category)
                     <a href="{{ route('external.index', ['category' => $category->slug]) }}" 
