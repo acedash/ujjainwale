@@ -2,27 +2,35 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class NewsSource extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
+    public const TYPE_RSS = 'rss';
+
+    public const TYPE_FACEBOOK_PAGE = 'facebook_page';
+
     protected $fillable = [
         'name',
+        'source_type',
         'feed_url',
         'website_url',
+        'facebook_page_id',
+        'facebook_page_token',
         'active',
         'default_category_id',
     ];
 
     protected $casts = [
         'active' => 'boolean',
+        'facebook_page_token' => 'encrypted',
     ];
 
     public function externalHeadlines(): HasMany

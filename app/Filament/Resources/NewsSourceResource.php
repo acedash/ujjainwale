@@ -6,9 +6,12 @@ use App\Filament\Resources\NewsSourceResource\Pages;
 use App\Models\NewsSource;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Artisan;
 
 class NewsSourceResource extends Resource
 {
@@ -27,23 +30,58 @@ class NewsSourceResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('name')
                     ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('feed_url')
+                    ->maxLength(255)
+                    ->placeholder('e.g. Ujjain734 Facebook Page or Bhaskar Ujjain'),
+
+                Forms\Components\Select::make('source_type')
+                    ->label('Source Type')
+                    ->options([
+                        NewsSource::TYPE_RSS => 'RSS / Atom Feed (or Public Facebook Group RSS)',
+                        NewsSource::TYPE_FACEBOOK_PAGE => 'Facebook Page (Official Graph API)',
+                    ])
+                    ->default(NewsSource::TYPE_RSS)
                     ->required()
+                    ->live(),
+
+                Forms\Components\TextInput::make('feed_url')
+                    ->label('RSS Feed URL')
+                    ->required(fn (Get $get): bool => $get('source_type') !== NewsSource::TYPE_FACEBOOK_PAGE)
+                    ->visible(fn (Get $get): bool => $get('source_type') !== NewsSource::TYPE_FACEBOOK_PAGE)
                     ->url()
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->helperText('Paste any RSS URL, or an RSS feed generated for a public Facebook Group via RSS.app / FetchRSS.'),
+
+                Forms\Components\TextInput::make('facebook_page_id')
+                    ->label('Facebook Page ID')
+                    ->required(fn (Get $get): bool => $get('source_type') === NewsSource::TYPE_FACEBOOK_PAGE)
+                    ->visible(fn (Get $get): bool => $get('source_type') === NewsSource::TYPE_FACEBOOK_PAGE)
+                    ->maxLength(255)
+                    ->helperText('Numeric Page ID (or sync automatically from Settings → Social Accounts).'),
+
+                Forms\Components\TextInput::make('facebook_page_token')
+                    ->label('Page Access Token (Optional)')
+                    ->password()
+                    ->revealable()
+                    ->visible(fn (Get $get): bool => $get('source_type') === NewsSource::TYPE_FACEBOOK_PAGE)
+                    ->dehydrated(fn (?string $state): bool => filled($state))
+                    ->helperText('Optional: leave empty to automatically use your connected Facebook account token from Settings → Social Accounts.'),
+
                 Forms\Components\TextInput::make('website_url')
+                    ->label('Website / Facebook URL')
                     ->url()
                     ->maxLength(255),
+
                 Forms\Components\SpatieMediaLibraryFileUpload::make('logo')
                     ->collection('logo')
                     ->image()
                     ->maxSize(1024),
+
                 Forms\Components\Select::make('default_category_id')
                     ->relationship('defaultCategory', 'name')
                     ->label('Default Category')
                     ->nullable()
-                    ->helperText('All headlines from this source will be automatically assigned to this category.'),
+                    ->helperText('All headlines from this source will be automatically assigned to this category (e.g. उज्जैन समाचार).'),
+
                 Forms\Components\Toggle::make('active')
                     ->default(true),
             ]);
@@ -62,7 +100,14 @@ class NewsSourceResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
+                Tables\Columns\TextColumn::make('source_type')
+                    ->label('Type')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => $state === NewsSource::TYPE_FACEBOOK_PAGE ? 'Facebook Page' : 'RSS Feed')
+                    ->color(fn (?string $state): string => $state === NewsSource::TYPE_FACEBOOK_PAGE ? 'info' : 'gray'),
                 Tables\Columns\TextColumn::make('feed_url')
+                    ->label('Feed / Page ID')
+                    ->getStateUsing(fn (NewsSource $record): string => $record->source_type === NewsSource::TYPE_FACEBOOK_PAGE ? ('Page ID: '.($record->facebook_page_id ?? 'N/A')) : ($record->feed_url ?? ''))
                     ->limit(50)
                     ->color('gray'),
                 Tables\Columns\TextColumn::make('defaultCategory.name')
@@ -78,6 +123,18 @@ class NewsSourceResource extends Resource
                     ->label('Active Only'),
             ])
             ->actions([
+                Tables\Actions\Action::make('fetch_now')
+                    ->label('Fetch')
+                    ->icon('heroicon-o-arrow-path')
+                    ->color('info')
+                    ->action(function (): void {
+                        Artisan::call('app:fetch-headlines');
+                        Notification::make()
+                            ->title('Feeds Fetched')
+                            ->body('Latest RSS and Facebook Page feeds have been imported.')
+                            ->success()
+                            ->send();
+                    }),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

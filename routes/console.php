@@ -9,4 +9,4 @@ Artisan::command('inspire', function () {
 
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('app:fetch-headlines')->hourly();
+Schedule::command('app:fetch-headlines')->everyThirtyMinutes()->withoutOverlapping();
