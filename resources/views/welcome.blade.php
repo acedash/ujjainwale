@@ -624,82 +624,6 @@
             </section>
         @endif
 
-        <!-- ============================================== -->
-        <!-- 2B. STORIES (Ujjain Journal & Stories)         -->
-        <!-- ============================================== -->
-        @if(isset($stories) && $stories->isNotEmpty())
-            <section aria-label="Stories">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-200 pb-4 mb-8 gap-4">
-                    <div>
-                        <span class="text-[#FE3813] font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-red-50 px-3 py-0.5 rounded-full border border-red-200/80">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
-                            Ujjain Journal &amp; Stories &middot; कहानियाँ एवं आलेख
-                        </span>
-                        <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
-                            Stories
-                        </h2>
-                    </div>
-                    <a href="{{ route('blog') }}" class="font-sans font-bold text-xs text-[#FE3813] hover:text-[#E02E0D] transition-colors uppercase tracking-widest flex items-center gap-1 self-start sm:self-auto shrink-0">
-                        <span>View All Stories</span>
-                        <span>&rarr;</span>
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 xl:gap-8">
-                    @foreach($stories as $story)
-                        @php
-                            $storyImg = $story->getFirstMediaUrl('featured_image') ?: ($story->getFirstMediaUrl('cover') ?: $story->getFirstMediaUrl('media'));
-                            $storyCat = $story->categories->first()?->name;
-                            $storyExcerpt = $story->dek ?: Str::limit(strip_tags($story->body), 115);
-                            $storyAuthor = $story->author?->name ?? 'Editorial';
-                            $storyDate = $story->published_at?->format('M j, Y') ?? $story->created_at?->format('M j, Y');
-                        @endphp
-                        <article class="flex flex-col justify-between group">
-                            <div>
-                                <a href="{{ route('articles.show', $story) }}" class="block aspect-[3/2] bg-gray-100 rounded-2xl overflow-hidden mb-3.5 relative shadow-xs">
-                                    @if($storyImg)
-                                        <img src="{{ $storyImg }}"
-                                             alt="{{ $story->title }}"
-                                             loading="lazy"
-                                             referrerpolicy="no-referrer"
-                                             onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
-                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
-                                    @else
-                                        <img src="{{ asset('images/ujjain-wale.jpeg') }}"
-                                             alt="{{ $story->title }}"
-                                             class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700 ease-out">
-                                    @endif
-                                    <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-500"></div>
-                                </a>
-
-                                @if($storyCat)
-                                    <span class="text-[#FE3813] font-sans font-bold text-[11px] tracking-normal mb-1.5 inline-block">
-                                        {{ str_replace('उज्जैन>', '', $storyCat) }}
-                                    </span>
-                                @endif
-
-                                <h3 class="font-display font-bold text-lg lg:text-xl text-ink leading-snug mb-2 group-hover:text-[#FE3813] transition-colors line-clamp-2">
-                                    <a href="{{ route('articles.show', $story) }}">{{ $story->title }}</a>
-                                </h3>
-                                @if($storyExcerpt)
-                                    <p class="font-sans text-sm text-gray-600 line-clamp-2 leading-relaxed font-light mb-3">
-                                        {{ $storyExcerpt }}
-                                    </p>
-                                @endif
-                            </div>
-
-                            <div class="flex items-center justify-between text-[11px] font-sans text-gray-400 pt-2 border-t border-gray-200/70">
-                                <span class="truncate max-w-[160px] font-medium">{{ $storyAuthor }} &middot; {{ $storyDate }}</span>
-                                <a href="{{ route('articles.show', $story) }}" class="font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors shrink-0">
-                                    Read &rarr;
-                                </a>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
         <!-- In-Feed Leaderboard Sponsor Ad (Admin Managed) -->
         @if($inFeedAd)
             @if($inFeedAd->ad_code)
@@ -842,6 +766,82 @@
                                 </a>
                             </div>
                         </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <!-- ============================================== -->
+        <!-- STORIES (Ujjain Journal & Stories)             -->
+        <!-- ============================================== -->
+        @if(isset($stories) && $stories->isNotEmpty())
+            <section aria-label="Stories">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-gray-200 pb-4 mb-8 gap-4">
+                    <div>
+                        <span class="text-[#FE3813] font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-red-50 px-3 py-0.5 rounded-full border border-red-200/80">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
+                            Ujjain Journal &amp; Stories &middot; कहानियाँ एवं आलेख
+                        </span>
+                        <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
+                            Stories
+                        </h2>
+                    </div>
+                    <a href="{{ route('blog') }}" class="font-sans font-bold text-xs text-[#FE3813] hover:text-[#E02E0D] transition-colors uppercase tracking-widest flex items-center gap-1 self-start sm:self-auto shrink-0">
+                        <span>View All Stories</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 xl:gap-8">
+                    @foreach($stories as $story)
+                        @php
+                            $storyImg = $story->getFirstMediaUrl('featured_image') ?: ($story->getFirstMediaUrl('cover') ?: $story->getFirstMediaUrl('media'));
+                            $storyCat = $story->categories->first()?->name;
+                            $storyExcerpt = $story->dek ?: Str::limit(strip_tags($story->body), 115);
+                            $storyAuthor = $story->author?->name ?? 'Editorial';
+                            $storyDate = $story->published_at?->format('M j, Y') ?? $story->created_at?->format('M j, Y');
+                        @endphp
+                        <article class="flex flex-col justify-between group">
+                            <div>
+                                <a href="{{ route('articles.show', $story) }}" class="block aspect-[3/2] bg-gray-100 rounded-2xl overflow-hidden mb-3.5 relative shadow-xs">
+                                    @if($storyImg)
+                                        <img src="{{ $storyImg }}"
+                                             alt="{{ $story->title }}"
+                                             loading="lazy"
+                                             referrerpolicy="no-referrer"
+                                             onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    @else
+                                        <img src="{{ asset('images/ujjain-wale.jpeg') }}"
+                                             alt="{{ $story->title }}"
+                                             class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-700 ease-out">
+                                    @endif
+                                    <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors duration-500"></div>
+                                </a>
+
+                                @if($storyCat)
+                                    <span class="text-[#FE3813] font-sans font-bold text-[11px] tracking-normal mb-1.5 inline-block">
+                                        {{ str_replace('उज्जैन>', '', $storyCat) }}
+                                    </span>
+                                @endif
+
+                                <h3 class="font-display font-bold text-lg lg:text-xl text-ink leading-snug mb-2 group-hover:text-[#FE3813] transition-colors line-clamp-2">
+                                    <a href="{{ route('articles.show', $story) }}">{{ $story->title }}</a>
+                                </h3>
+                                @if($storyExcerpt)
+                                    <p class="font-sans text-sm text-gray-600 line-clamp-2 leading-relaxed font-light mb-3">
+                                        {{ $storyExcerpt }}
+                                    </p>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center justify-between text-[11px] font-sans text-gray-400 pt-2 border-t border-gray-200/70">
+                                <span class="truncate max-w-[160px] font-medium">{{ $storyAuthor }} &middot; {{ $storyDate }}</span>
+                                <a href="{{ route('articles.show', $story) }}" class="font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors shrink-0">
+                                    Read &rarr;
+                                </a>
+                            </div>
+                        </article>
                     @endforeach
                 </div>
             </section>
