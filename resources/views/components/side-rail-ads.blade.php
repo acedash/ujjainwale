@@ -1,179 +1,87 @@
-@props(['leftAd' => null, 'rightAd' => null])
+@props(['ad' => null, 'side' => 'left'])
 
-<!-- Left Gutter Skyscraper Ad (Wide Screens / Desktop) -->
-@if($leftAd && $leftAd->is_active)
+@if($ad && $ad->is_active)
     @php
-        $leftImg = $leftAd->getFirstMediaUrl('image');
+        $imgUrl = $ad->getBannerImageUrl();
     @endphp
-    <aside x-data="{ open: true }" 
-           x-show="open" 
+    <aside x-data="{ open: true }"
+           x-show="open"
            x-transition:leave="transition ease-in duration-200"
            x-transition:leave-start="opacity-100 scale-100"
            x-transition:leave-end="opacity-0 scale-95"
-           class="hidden [@media(min-width:1820px)]:block fixed z-30 top-44 w-56 2xl:w-64 select-none group"
-           style="right: calc(50% + 660px);"
-           aria-label="Left Skyscraper Advertisement">
-        
-        <div class="h-[600px] 2xl:h-[660px] bg-gradient-to-b from-white via-amber-50/50 to-yellow-50/80 rounded-3xl border-2 border-amber-300/90 shadow-[0_20px_50px_rgba(0,0,0,0.15)] p-4 relative flex flex-col justify-between overflow-hidden">
-            <!-- Decorative corner accent -->
-            <div class="absolute -top-12 -right-12 w-28 h-28 bg-amber-200/50 rounded-full blur-xl pointer-events-none"></div>
+           class="hidden lg:block w-48 xl:w-56 2xl:w-64 shrink-0 sticky top-28 select-none group"
+           aria-label="{{ ucfirst($side) }} Skyscraper Advertisement">
 
+        <div class="max-h-[calc(100vh-8.5rem)] overflow-y-auto scrollbar-none bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-4 relative flex flex-col justify-between">
             <!-- Header bar with dismiss button -->
-            <div class="flex items-center justify-between pb-2 mb-1 border-b border-amber-200/80 text-[10px] font-sans font-black text-amber-900 uppercase tracking-widest relative z-10">
-                <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
-                    {{ $leftAd->badge_text ?: 'Ad · विज्ञापन' }}
+            <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100 text-[10px] font-sans font-bold text-[#FE3813] uppercase tracking-wider">
+                <span class="inline-flex items-center gap-1.5 bg-red-50 border border-red-100 px-2.5 py-0.5 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
+                    {{ $ad->badge_text ?: 'Ad · विज्ञापन' }}
                 </span>
-                <button type="button" @click="open = false" title="विज्ञापन बंद करें" class="text-gray-400 hover:text-ink hover:bg-gray-100 rounded-full w-5 h-5 flex items-center justify-center text-sm font-bold transition-colors">
+                <button type="button" @click="open = false" title="विज्ञापन बंद करें" class="text-gray-400 hover:text-ink hover:bg-gray-100 rounded-full w-5 h-5 flex items-center justify-center text-sm font-bold transition-colors shrink-0">
                     &times;
                 </button>
             </div>
 
-            @if($leftAd->ad_code)
-                <div class="ad-code-container text-xs flex-grow flex items-center justify-center">
-                    {!! $leftAd->ad_code !!}
+            @if($ad->ad_code)
+                <div class="ad-code-container text-xs flex-grow flex items-center justify-center overflow-hidden">
+                    {!! $ad->ad_code !!}
                 </div>
             @else
                 <!-- Body Content -->
-                <div class="flex flex-col items-center text-center flex-grow justify-start py-2 relative z-10">
-                    @if($leftImg)
-                        <div class="w-full h-36 rounded-2xl overflow-hidden mb-3 bg-gray-100 border-2 border-amber-200 shadow-md">
-                            <img src="{{ $leftImg }}" alt="{{ $leftAd->title }}" class="w-full h-full object-cover">
+                <div class="flex flex-col items-center text-center flex-grow justify-start">
+                    @if($imgUrl)
+                        <div class="w-full h-32 xl:h-36 rounded-2xl overflow-hidden mb-3 bg-gray-100 border border-slate-100 shadow-2xs">
+                            <img src="{{ $imgUrl }}"
+                                 alt="{{ $ad->title }}"
+                                 referrerpolicy="no-referrer"
+                                 onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); }"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         </div>
-                    @elseif($leftAd->icon)
-                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-400 to-amber-500 border-2 border-amber-300 flex items-center justify-center text-4xl shadow-md my-2">
-                            {{ $leftAd->icon }}
+                    @elseif($ad->icon)
+                        <div class="w-14 h-14 xl:w-16 xl:h-16 rounded-2xl bg-red-50 border border-red-100 flex items-center justify-center text-2xl xl:text-3xl shadow-2xs mb-3">
+                            {{ $ad->icon }}
                         </div>
                     @endif
 
-                    <h4 class="font-display font-black text-lg 2xl:text-xl text-ink leading-tight tracking-tight mt-1">
-                        {{ $leftAd->title }}
+                    <h4 class="font-display font-black text-base xl:text-lg text-ink leading-snug tracking-tight">
+                        {{ $ad->title }}
                     </h4>
 
-                    @if($leftAd->subtitle)
-                        <span class="text-xs font-bold text-amber-950 bg-amber-200/80 px-2.5 py-1 rounded-full border border-amber-300/80 my-2 inline-block">
-                            {{ $leftAd->subtitle }}
+                    @if($ad->subtitle)
+                        <span class="text-[11px] font-bold text-gray-600 bg-slate-50 px-2.5 py-0.5 rounded-full border border-slate-200/80 my-2 inline-block">
+                            {{ $ad->subtitle }}
                         </span>
                     @endif
 
-                    @if($leftAd->description)
-                        <p class="font-sans text-xs 2xl:text-sm text-gray-700 font-normal leading-relaxed my-2 line-clamp-4 px-1">
-                            {{ $leftAd->description }}
+                    @if($ad->description)
+                        <p class="font-sans text-xs text-gray-600 font-normal leading-relaxed mb-3 line-clamp-4">
+                            {{ $ad->description }}
                         </p>
                     @endif
 
-                    <!-- Trust indicators / rating -->
-                    <div class="my-2 py-1 px-3 bg-white/80 rounded-xl border border-amber-200/80 shadow-sm inline-flex items-center gap-1.5">
-                        <span class="text-amber-500 text-xs">★★★★★</span>
-                        <span class="text-[11px] font-sans font-bold text-gray-700">4.9 (850+ यात्री)</span>
+                    <!-- Rating Trust Pill -->
+                    <div class="mb-3 py-1 px-2.5 bg-amber-50/70 rounded-xl border border-amber-200/60 inline-flex items-center gap-1 text-[11px] font-sans font-bold text-gray-700">
+                        <span class="text-amber-500">★★★★★</span>
+                        <span>4.9</span>
                     </div>
                 </div>
 
                 <!-- Bottom CTA & Helpline -->
-                <div class="pt-2 border-t border-amber-200/80 space-y-2 relative z-10">
-                    @if($leftAd->phone)
-                        <div class="bg-white rounded-xl p-2 border border-amber-200 text-center shadow-sm">
-                            <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline &amp; Booking</span>
-                            <a href="tel:{{ $leftAd->phone }}" class="text-sm 2xl:text-base font-black font-mono text-amber-950 hover:text-amber-700 block tracking-tight mt-0.5">
-                                📞 {{ $leftAd->phone }}
+                <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                    @if($ad->phone)
+                        <div class="bg-slate-50 rounded-xl p-2 border border-slate-100 text-center">
+                            <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline</span>
+                            <a href="tel:{{ $ad->phone }}" class="text-xs xl:text-sm font-black font-mono text-ink hover:text-[#FE3813] block tracking-tight mt-0.5 transition-colors">
+                                {{ $ad->phone }}
                             </a>
                         </div>
                     @endif
 
-                    @if($leftAd->cta_url && $leftAd->cta_text)
-                        <a href="{{ $leftAd->cta_url }}" class="w-full text-center bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-yellow-500 text-stone-950 font-black text-xs 2xl:text-sm uppercase tracking-wider py-3.5 rounded-xl border border-yellow-300 shadow-md hover:shadow-lg transition-all hover:scale-105 font-sans block">
-                            {{ $leftAd->cta_text }} &rarr;
-                        </a>
-                    @endif
-                </div>
-            @endif
-        </div>
-    </aside>
-@endif
-
-<!-- Right Gutter Skyscraper Ad (Wide Screens / Desktop) -->
-@if($rightAd && $rightAd->is_active)
-    @php
-        $rightImg = $rightAd->getFirstMediaUrl('image');
-    @endphp
-    <aside x-data="{ open: true }" 
-           x-show="open" 
-           x-transition:leave="transition ease-in duration-200"
-           x-transition:leave-start="opacity-100 scale-100"
-           x-transition:leave-end="opacity-0 scale-95"
-           class="hidden [@media(min-width:1820px)]:block fixed z-30 top-44 w-56 2xl:w-64 select-none group"
-           style="left: calc(50% + 660px);"
-           aria-label="Right Skyscraper Advertisement">
-        
-        <div class="h-[600px] 2xl:h-[660px] bg-gradient-to-b from-white via-amber-50/50 to-orange-50/80 rounded-3xl border-2 border-amber-300/90 shadow-[0_20px_50px_rgba(0,0,0,0.15)] p-4 relative flex flex-col justify-between overflow-hidden">
-            <!-- Decorative corner accent -->
-            <div class="absolute -top-12 -left-12 w-28 h-28 bg-orange-200/50 rounded-full blur-xl pointer-events-none"></div>
-
-            <!-- Header bar with dismiss button -->
-            <div class="flex items-center justify-between pb-2 mb-1 border-b border-amber-200/80 text-[10px] font-sans font-black text-amber-900 uppercase tracking-widest relative z-10">
-                <span class="inline-flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
-                    {{ $rightAd->badge_text ?: 'Ad · प्रायोजक' }}
-                </span>
-                <button type="button" @click="open = false" title="विज्ञापन बंद करें" class="text-gray-400 hover:text-ink hover:bg-gray-100 rounded-full w-5 h-5 flex items-center justify-center text-sm font-bold transition-colors">
-                    &times;
-                </button>
-            </div>
-
-            @if($rightAd->ad_code)
-                <div class="ad-code-container text-xs flex-grow flex items-center justify-center">
-                    {!! $rightAd->ad_code !!}
-                </div>
-            @else
-                <!-- Body Content -->
-                <div class="flex flex-col items-center text-center flex-grow justify-start py-2 relative z-10">
-                    @if($rightImg)
-                        <div class="w-full h-36 rounded-2xl overflow-hidden mb-3 bg-gray-100 border-2 border-amber-200 shadow-md">
-                            <img src="{{ $rightImg }}" alt="{{ $rightAd->title }}" class="w-full h-full object-cover">
-                        </div>
-                    @elseif($rightAd->icon)
-                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 via-amber-400 to-yellow-500 border-2 border-amber-300 flex items-center justify-center text-4xl shadow-md my-2">
-                            {{ $rightAd->icon }}
-                        </div>
-                    @endif
-
-                    <h4 class="font-display font-black text-lg 2xl:text-xl text-ink leading-tight tracking-tight mt-1">
-                        {{ $rightAd->title }}
-                    </h4>
-
-                    @if($rightAd->subtitle)
-                        <span class="text-xs font-bold text-amber-950 bg-amber-200/80 px-2.5 py-1 rounded-full border border-amber-300/80 my-2 inline-block">
-                            {{ $rightAd->subtitle }}
-                        </span>
-                    @endif
-
-                    @if($rightAd->description)
-                        <p class="font-sans text-xs 2xl:text-sm text-gray-700 font-normal leading-relaxed my-2 line-clamp-4 px-1">
-                            {{ $rightAd->description }}
-                        </p>
-                    @endif
-
-                    <!-- Trust indicators / rating -->
-                    <div class="my-2 py-1 px-3 bg-white/80 rounded-xl border border-amber-200/80 shadow-sm inline-flex items-center gap-1.5">
-                        <span class="text-amber-500 text-xs">★★★★★</span>
-                        <span class="text-[11px] font-sans font-bold text-gray-700">4.9 (1200+ यजमान)</span>
-                    </div>
-                </div>
-
-                <!-- Bottom CTA & Helpline -->
-                <div class="pt-2 border-t border-amber-200/80 space-y-2 relative z-10">
-                    @if($rightAd->phone)
-                        <div class="bg-white rounded-xl p-2 border border-amber-200 text-center shadow-sm">
-                            <span class="text-[9px] font-sans font-bold text-gray-400 uppercase tracking-widest block">Helpline &amp; Booking</span>
-                            <a href="tel:{{ $rightAd->phone }}" class="text-sm 2xl:text-base font-black font-mono text-amber-950 hover:text-amber-700 block tracking-tight mt-0.5">
-                                📞 {{ $rightAd->phone }}
-                            </a>
-                        </div>
-                    @endif
-
-                    @if($rightAd->cta_url && $rightAd->cta_text)
-                        <a href="{{ $rightAd->cta_url }}" class="w-full text-center bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-500 hover:to-yellow-500 text-stone-950 font-black text-xs 2xl:text-sm uppercase tracking-wider py-3.5 rounded-xl border border-yellow-300 shadow-md hover:shadow-lg transition-all hover:scale-105 font-sans block">
-                            {{ $rightAd->cta_text }} &rarr;
+                    @if($ad->cta_url && $ad->cta_text)
+                        <a href="{{ $ad->cta_url }}" class="w-full text-center bg-[#FE3813] hover:bg-[#E02E0D] text-white font-bold text-xs uppercase tracking-wider py-2.5 px-3 rounded-xl shadow-sm shadow-red-500/20 transition-all hover:scale-[1.02] font-sans block">
+                            {{ $ad->cta_text }} &rarr;
                         </a>
                     @endif
                 </div>

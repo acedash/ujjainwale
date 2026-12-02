@@ -1,12 +1,4 @@
 <x-app-layout>
-    <!-- Left & Right Gutter Skyscraper Advertisements (Admin Managed) -->
-    @if(isset($advertisements))
-        <x-side-rail-ads 
-            :leftAd="$advertisements->get('left_rail')?->first()" 
-            :rightAd="$advertisements->get('right_rail')?->first()" 
-        />
-    @endif
-
     <!-- Breaking News Ticker (Top Hero Elements) -->
     @livewire('news-ticker')
 
@@ -98,18 +90,26 @@
         </div>
     @endif
 
-    <div class="max-w-7xl mx-auto px-6 md:px-10 pb-24 space-y-16">
+    @php
+        $billboardAds = isset($advertisements) ? ($advertisements->get('billboard') ?? collect()) : collect();
+        $leftAd = isset($advertisements) ? $advertisements->get('left_rail')?->first() : null;
+        $rightAd = isset($advertisements) ? $advertisements->get('right_rail')?->first() : null;
+        $sponsorCards = isset($advertisements) ? ($advertisements->get('sponsor_card') ?? collect()) : collect();
+        $inFeedAd = isset($advertisements) ? $advertisements->get('in_feed')?->first() : null;
+    @endphp
+
+    <!-- Main 3-Column Responsive Layout (Left Rail + Main Content + Right Rail) -->
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 pb-24 flex items-start gap-5 xl:gap-7">
+
+        <!-- Left Skyscraper Ad Rail (Visible on all Desktop/Laptop widths >= 1024px) -->
+        <x-side-rail-ads :ad="$leftAd" side="left" />
+
+        <!-- Center Content Column -->
+        <div class="flex-1 min-w-0 max-w-7xl mx-auto space-y-16">
 
         <!-- ============================================== -->
         <!-- 1. ADVERTISEMENT SECTION (विज्ञापन)           -->
         <!-- ============================================== -->
-        @php
-            $billboardAds = isset($advertisements) ? ($advertisements->get('billboard') ?? collect()) : collect();
-            $leftAd = isset($advertisements) ? $advertisements->get('left_rail')?->first() : null;
-            $rightAd = isset($advertisements) ? $advertisements->get('right_rail')?->first() : null;
-            $sponsorCards = isset($advertisements) ? ($advertisements->get('sponsor_card') ?? collect()) : collect();
-            $inFeedAd = isset($advertisements) ? $advertisements->get('in_feed')?->first() : null;
-        @endphp
 
         <section aria-label="Advertisement" class="w-full">
             <div class="flex flex-col items-center justify-center">
@@ -340,9 +340,9 @@
                         </div>
                     @endif
 
-                    <!-- Left & Right Featured Advertisements Grid (Dual Showcase) -->
+                    <!-- Left & Right Featured Advertisements Grid (Inline fallback on Mobile & Tablet < 1024px) -->
                     @if($leftAd || $rightAd)
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:hidden">
                             <!-- Left Advertisement -->
                             @if($leftAd)
                                 @php
@@ -555,16 +555,16 @@
                     $sideStories = $breakingNews->skip(1)->take(5);
                 @endphp
 
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
                     <!-- Main Lead Breaking Story (Left 7 Cols) -->
                     @if($leadStory)
-                        <div class="lg:col-span-7">
+                        <div class="xl:col-span-7">
                             <x-article-card :article="$leadStory" variant="standard" />
                         </div>
                     @endif
 
                     <!-- Side Breaking Stories (Right 5 Cols) -->
-                    <div class="lg:col-span-5 flex flex-col justify-between divide-y divide-gray-100 bg-white rounded-2xl p-5 md:p-6 border border-gray-100 shadow-sm">
+                    <div class="xl:col-span-5 flex flex-col justify-between divide-y divide-gray-100 bg-white rounded-2xl p-5 md:p-6 border border-gray-100 shadow-sm">
                         <div class="space-y-4">
                             @foreach($sideStories as $story)
                                 @php
@@ -645,7 +645,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 xl:gap-8">
                     @foreach($stories as $story)
                         @php
                             $storyImg = $story->getFirstMediaUrl('featured_image') ?: ($story->getFirstMediaUrl('cover') ?: $story->getFirstMediaUrl('media'));
@@ -722,7 +722,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     @foreach($category1->feedItems->take(4) as $article)
                         <x-article-card :article="$article" variant="standard" />
                     @endforeach
@@ -827,7 +827,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     @foreach($category2->feedItems->take(4) as $article)
                         <x-article-card :article="$article" variant="standard" />
                     @endforeach
@@ -857,7 +857,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                     @foreach($category3->feedItems->take(4) as $article)
                         <x-article-card :article="$article" variant="standard" />
                     @endforeach
@@ -890,7 +890,7 @@
                     </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     @foreach($latestHeadlines as $headline)
                         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
                             <div>
@@ -1165,5 +1165,10 @@
             @endif
         </section>
 
-    </div>
+        </div><!-- End Center Content Column -->
+
+        <!-- Right Skyscraper Ad Rail (Visible on all Desktop/Laptop widths >= 1024px) -->
+        <x-side-rail-ads :ad="$rightAd" side="right" />
+
+    </div><!-- End 3-Column Responsive Layout -->
 </x-app-layout>
