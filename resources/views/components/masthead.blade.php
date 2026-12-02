@@ -72,7 +72,7 @@
 
                     <a href="{{ route('directory') }}" class="py-2 transition-all relative {{ request()->routeIs('directory*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Businesses</a>
 
-                    <a href="{{ route('home') }}#trending" class="py-2 text-gray-700 hover:text-ink transition-colors">Trending</a>
+                    <a href="{{ route('external.index') }}" class="py-2 transition-all relative {{ request()->routeIs('external.*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Trending</a>
                     
                     @auth
                         <a href="{{ route('dashboard') }}" class="py-2 transition-all relative {{ request()->routeIs('dashboard*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Dashboard</a>
@@ -202,7 +202,7 @@
                     <span>Search</span>
                     <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 </button>
-                <a href="{{ route('home') }}#trending" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2">Trending</a>
+                <a href="{{ route('external.index') }}" class="text-ink hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('external.*') ? 'font-bold text-[#FE3813]' : '' }}">Trending</a>
                 <a href="{{ route('directory') }}" class="text-directory-blue hover:text-[#FE3813] transition-colors text-lg border-b border-newsprint pb-2 {{ request()->routeIs('directory*') ? 'font-bold' : '' }}">Businesses</a>
                 
                 @auth
