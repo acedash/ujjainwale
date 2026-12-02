@@ -1,3 +1,181 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+    .article-prose {
+        color: #1f2937;
+        font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+        font-size: 1.075rem;
+        line-height: 1.9;
+        word-break: break-word;
+    }
+
+    @media (min-width: 768px) {
+        .article-prose {
+            font-size: 1.15rem;
+            line-height: 1.95;
+        }
+    }
+
+    .article-prose p {
+        margin-bottom: 1.45rem;
+    }
+
+    .article-prose p:last-child {
+        margin-bottom: 0;
+    }
+
+    .article-prose h1,
+    .article-prose h2,
+    .article-prose h3,
+    .article-prose h4 {
+        color: #0F0F0F;
+        font-family: 'Roboto', 'Noto Sans Devanagari', sans-serif;
+        font-weight: 800;
+        line-height: 1.4;
+        margin-top: 2.25rem;
+        margin-bottom: 0.9rem;
+        letter-spacing: -0.01em;
+    }
+
+    .article-prose h2 {
+        font-size: 1.65rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .article-prose h3 {
+        font-size: 1.35rem;
+    }
+
+    .article-prose h4 {
+        font-size: 1.15rem;
+    }
+
+    .article-prose strong,
+    .article-prose b {
+        color: #0F0F0F;
+        font-weight: 700;
+    }
+
+    .article-prose a {
+        color: #FE3813;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: rgba(254, 56, 19, 0.35);
+        text-underline-offset: 3px;
+        transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .article-prose a:hover {
+        color: #C42B0D;
+        text-decoration-color: #C42B0D;
+    }
+
+    .article-prose ul,
+    .article-prose ol {
+        margin: 1.25rem 0 1.5rem 1.5rem;
+        padding-left: 0.5rem;
+    }
+
+    .article-prose ul {
+        list-style-type: disc;
+    }
+
+    .article-prose ol {
+        list-style-type: decimal;
+    }
+
+    .article-prose li {
+        margin-bottom: 0.6rem;
+        padding-left: 0.25rem;
+    }
+
+    .article-prose li::marker {
+        color: #FE3813;
+        font-weight: 700;
+    }
+
+    .article-prose blockquote {
+        margin: 1.75rem 0;
+        padding: 1.15rem 1.5rem;
+        border-left: 4px solid #FE3813;
+        background-color: #fef2f2;
+        border-radius: 0 1rem 1rem 0;
+        color: #1e293b;
+        font-style: normal;
+        font-weight: 500;
+    }
+
+    .article-prose blockquote p:last-child {
+        margin-bottom: 0;
+    }
+
+    .article-prose hr {
+        border: 0;
+        height: 1px;
+        background: linear-gradient(to right, transparent, #cbd5e1, transparent);
+        margin: 2rem 0;
+    }
+
+    .article-prose img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.875rem;
+        margin: 1.5rem auto;
+        box-shadow: 0 4px 14px rgba(15, 15, 15, 0.08);
+    }
+
+    /* WordPress legacy alignments & inline emoji icons */
+    .article-prose img[width="16"],
+    .article-prose img[height="16"],
+    .article-prose img.img[role="presentation"] {
+        display: inline-block;
+        width: 1.15em;
+        height: 1.15em;
+        margin: 0 0.15em;
+        vertical-align: -0.18em;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    @media (min-width: 640px) {
+        .article-prose .alignright {
+            float: right;
+            margin: 0.25rem 0 1.25rem 1.5rem;
+            max-width: 45%;
+        }
+
+        .article-prose .alignleft {
+            float: left;
+            margin: 0.25rem 1.5rem 1.25rem 0;
+            max-width: 45%;
+        }
+    }
+
+    .article-prose .aligncenter {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .article-prose::after {
+        content: "";
+        display: table;
+        clear: both;
+    }
+
+    .article-prose figcaption,
+    .article-prose .wp-caption-text {
+        text-align: center;
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-top: -0.75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .article-prose figcaption.attachment__caption {
+        display: none;
+    }
+}

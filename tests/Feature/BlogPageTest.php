@@ -143,4 +143,23 @@ class BlogPageTest extends TestCase
         $response->assertSee('Shipra River Heritage Walk');
         $response->assertDontSee('Hidden Draft Story');
     }
+
+    public function test_story_detail_page_formats_plain_paragraphs_and_renders_metadata(): void
+    {
+        $article = Article::factory()->create([
+            'title' => 'Agastya Samhita Story',
+            'slug' => 'agastya-samhita-story',
+            'body' => "First paragraph of the story.\r\n\r\nSecond paragraph of the story.",
+            'status' => 'published',
+            'published_at' => now()->subHour(),
+        ]);
+
+        $response = $this->get('/news/agastya-samhita-story');
+
+        $response->assertStatus(200);
+        $response->assertSee('Agastya Samhita Story');
+        $response->assertSee('min read');
+        $response->assertSee('<p>First paragraph of the story.</p>', false);
+        $response->assertSee('<p>Second paragraph of the story.</p>', false);
+    }
 }

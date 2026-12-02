@@ -42,7 +42,7 @@
                 </div>
             @endif
             
-            <div class="prose prose-ink max-w-none font-serif text-lg text-gray-700 leading-relaxed mb-10">
+            <div class="article-prose max-w-none mb-10">
                 {!! nl2br(e($headline->original_snippet)) !!}
             </div>
             

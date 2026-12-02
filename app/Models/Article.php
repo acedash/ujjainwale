@@ -85,4 +85,71 @@ class Article extends Model implements HasMedia
     {
         return $this->morphedByMany(Business::class, 'mentionable', 'mentions');
     }
+
+    /**
+     * Format raw or WordPress-imported article content into structured HTML paragraphs.
+     */
+    public function getFormattedBodyAttribute(): string
+    {
+        $content = trim(str_replace(["\r\n", "\r"], "\n", (string) $this->body));
+
+        if ($content === '') {
+            return '';
+        }
+
+        // Convert standalone dashed separator lines into clean <hr> dividers
+        $content = preg_replace('/^[ \t]*-{4,}[ \t]*$/m', "\n\n<hr>\n\n", $content);
+
+        // If body already uses <p> tags (e.g. Tiptap or WordPress block HTML), preserve tags
+        // while turning bare single line breaks inside <p> blocks (such as poetry stanzas) into <br>.
+        if (preg_match('/<p\b/i', $content)) {
+            return (string) preg_replace_callback('/(<p\b[^>]*>)(.*?)(<\/p>)/is', function (array $matches): string {
+                $inner = preg_replace('/(?<!>|\n)\n(?!\n|<)/', "<br>\n", trim($matches[2]));
+
+                return $matches[1].$inner.$matches[3];
+            }, $content);
+        }
+
+        // Unwrap legacy Facebook/WordPress wrapper divs so paragraphs inside them format cleanly
+        $content = preg_replace('/<\/?div\b[^>]*>/i', "\n\n", $content);
+
+        // Normalize breaks around standalone block-level elements
+        $blockPattern = '/\n{2,}/';
+        $blocks = preg_split($blockPattern, $content) ?: [];
+        $htmlBlocks = [];
+
+        foreach ($blocks as $block) {
+            $block = trim($block);
+            if ($block === '') {
+                continue;
+            }
+
+            if (preg_match('/^<(?:h[1-6]|ul|ol|blockquote|pre|table|figure|hr|section|article|iframe)\b/i', $block)) {
+                $htmlBlocks[] = $block;
+            } else {
+                // Keep deliberate single line breaks (e.g. Q&A or poems) using <br>
+                $formattedLines = preg_replace('/\n/', "<br>\n", $block);
+                $htmlBlocks[] = '<p>'.$formattedLines.'</p>';
+            }
+        }
+
+        return implode("\n\n", $htmlBlocks);
+    }
+
+    /**
+     * Estimate reading time in minutes for Hindi & English copy.
+     */
+    public function getReadingTimeAttribute(): int
+    {
+        $plainText = trim(strip_tags((string) $this->body));
+        if ($plainText === '') {
+            return 1;
+        }
+
+        // Count Unicode words accurately (supports Devanagari + Latin)
+        preg_match_all('/[\p{L}\p{N}]+/u', $plainText, $matches);
+        $wordCount = count($matches[0]);
+
+        return max(1, (int) ceil($wordCount / 180));
+    }
 }

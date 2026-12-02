@@ -38,6 +38,35 @@ class ArticleController extends Controller
     {
         $article->load(['categories', 'neighborhoods', 'author', 'mentionedBusinesses']);
 
-        return view('articles.show', compact('article'));
+        $categoryIds = $article->categories->pluck('id');
+
+        $relatedArticles = Article::published()
+            ->with(['media', 'categories', 'author'])
+            ->where('id', '!=', $article->id)
+            ->when($categoryIds->isNotEmpty(), function ($query) use ($categoryIds) {
+                $query->whereHas('categories', fn ($q) => $q->whereIn('categories.id', $categoryIds));
+            })
+            ->latest('published_at')
+            ->take(4)
+            ->get();
+
+        if ($relatedArticles->count() < 4) {
+            $excludeIds = $relatedArticles->pluck('id')->push($article->id);
+            $fallback = Article::published()
+                ->with(['media', 'categories', 'author'])
+                ->whereNotIn('id', $excludeIds)
+                ->latest('published_at')
+                ->take(4 - $relatedArticles->count())
+                ->get();
+            $relatedArticles = $relatedArticles->concat($fallback);
+        }
+
+        $categories = Category::has('articles')
+            ->whereNotIn('slug', ['makhapashhatha'])
+            ->orderBy('name')
+            ->take(8)
+            ->get();
+
+        return view('articles.show', compact('article', 'relatedArticles', 'categories'));
     }
 }
