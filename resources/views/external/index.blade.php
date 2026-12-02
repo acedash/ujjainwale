@@ -1,7 +1,8 @@
 <x-app-layout title="Trending News">
     <div class="bg-paper border-b border-newsprint py-12 md:py-16 px-6">
         <div class="max-w-7xl mx-auto text-center">
-            <span class="text-amber-800 font-sans font-bold text-xs tracking-widest uppercase mb-3 inline-flex items-center gap-1.5 bg-amber-50 px-3.5 py-1 rounded-full border border-amber-200">
+            <span class="text-[#FE3813] font-sans font-bold text-xs tracking-widest uppercase mb-3 inline-flex items-center gap-1.5 bg-red-50 px-3.5 py-1 rounded-full border border-red-200/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
                 Live News Aggregator &middot; ताज़ा सुर्खियां
             </span>
             <h1 class="font-display font-black text-4xl md:text-6xl text-ink tracking-tight mb-4">Trending News</h1>
@@ -21,7 +22,7 @@
                 </a>
                 @foreach($categories as $category)
                     <a href="{{ route('external.index', ['category' => $category->slug]) }}" 
-                       class="px-4 py-2 rounded-full font-sans text-xs uppercase tracking-wider font-bold transition-colors whitespace-nowrap {{ request('category') === $category->slug ? 'bg-city-accent text-midnight' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
+                       class="px-4 py-2 rounded-full font-sans text-xs tracking-normal font-bold transition-colors whitespace-nowrap {{ request('category') === $category->slug ? 'bg-[#FE3813] text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
                         {{ $category->name }}
                         @if($category->slug === 'ujjain-news')
                             <span class="ml-1 text-[9px] bg-red-600 text-white font-bold px-1.5 py-0.2 rounded uppercase">Ujjain</span>

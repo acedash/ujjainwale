@@ -1,12 +1,13 @@
 <x-app-layout title="Stories">
     <!-- Header -->
-    <div class="bg-paper border-b border-newsprint py-10 md:py-14 px-6 md:px-10">
-        <div class="max-w-7xl mx-auto">
+    <div class="bg-paper border-b border-newsprint py-12 md:py-16 px-6 md:px-10">
+        <div class="max-w-7xl mx-auto text-center">
             <span class="text-[#FE3813] font-sans font-bold text-xs tracking-widest uppercase mb-3 inline-flex items-center gap-1.5 bg-red-50 px-3.5 py-1 rounded-full border border-red-200/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
                 Ujjain Journal &amp; Stories
             </span>
-            <h1 class="font-display font-black text-4xl md:text-5xl text-ink tracking-tight mb-3">Stories</h1>
-            <p class="font-sans text-gray-500 max-w-2xl text-base md:text-lg">
+            <h1 class="font-display font-black text-4xl md:text-6xl text-ink tracking-tight mb-4">Stories</h1>
+            <p class="font-sans text-gray-500 max-w-2xl mx-auto text-base md:text-lg">
                 Explore local stories, cultural reflections, in-depth reports, and the pulse of Ujjain.
             </p>
         </div>
