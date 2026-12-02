@@ -166,7 +166,7 @@ class ExternalHeadlinesTest extends TestCase
     {
         $source = NewsSource::factory()->create(['name' => 'bhasker']);
 
-        for ($i = 1; $i <= 6; $i++) {
+        for ($i = 1; $i <= 5; $i++) {
             ExternalHeadline::create([
                 'news_source_id' => $source->id,
                 'title' => "Today Breaking News {$i}",
@@ -178,10 +178,21 @@ class ExternalHeadlinesTest extends TestCase
         }
 
         Article::factory()->create([
-            'title' => 'Old 2024 Editorial Story',
+            'title' => 'Latest Blog Story',
+            'status' => 'published',
+            'published_at' => now()->subDays(5),
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Second Latest Blog Story',
+            'status' => 'published',
+            'published_at' => now()->subDays(10),
+        ]);
+
+        Article::factory()->create([
+            'title' => 'Older Blog Story',
             'status' => 'published',
             'published_at' => now()->subYears(2),
-            'is_featured' => true,
         ]);
 
         $response = $this->get('/');
@@ -189,7 +200,9 @@ class ExternalHeadlinesTest extends TestCase
         $response->assertStatus(200);
         $heroItems = $response->viewData('heroItems');
         $this->assertCount(6, $heroItems);
-        $this->assertFalse($heroItems->pluck('title')->contains('Old 2024 Editorial Story'));
         $this->assertEquals('Today Breaking News 1', $heroItems->first()->title);
+        $this->assertTrue($heroItems->pluck('title')->contains('Latest Blog Story'));
+        $this->assertTrue($heroItems->pluck('title')->contains('Second Latest Blog Story'));
+        $this->assertFalse($heroItems->pluck('title')->contains('Older Blog Story'));
     }
 }

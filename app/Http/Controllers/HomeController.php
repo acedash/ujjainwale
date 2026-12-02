@@ -13,29 +13,41 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // 1. Hero Carousel Items (Chronologically latest news & recent editorial stories)
-        $recentExternal = ExternalHeadline::with(['categories', 'newsSource'])
+        // 1. Hero Carousel Items (Latest 4 live news + latest 2 /blog stories, sorted newest-first)
+        $latestExternal = ExternalHeadline::with(['categories', 'newsSource'])
             ->latest('published_at')
-            ->take(6)
+            ->take(4)
             ->get();
 
-        $recentArticles = Article::published()
+        $latestBlog = Article::published()
             ->with(['categories', 'author', 'media'])
             ->latest('published_at')
-            ->take(6)
+            ->take(2)
             ->get();
 
-        $heroItems = $recentExternal->concat($recentArticles)
-            ->sortByDesc(function ($item): int {
-                $timestamp = ($item->published_at ?? $item->created_at)?->timestamp ?? 0;
+        $heroPool = $latestExternal->concat($latestBlog);
 
-                // Prioritize explicitly featured items published within the last 14 days
-                if ($item->is_featured && ($item->published_at ?? $item->created_at)?->gt(now()->subDays(14))) {
-                    $timestamp += 86400;
-                }
+        if ($heroPool->count() < 6) {
+            $moreExternal = ExternalHeadline::with(['categories', 'newsSource'])
+                ->whereNotIn('id', $latestExternal->pluck('id'))
+                ->latest('published_at')
+                ->take(6 - $heroPool->count())
+                ->get();
+            $heroPool = $heroPool->concat($moreExternal);
+        }
 
-                return $timestamp;
-            })
+        if ($heroPool->count() < 6) {
+            $moreBlog = Article::published()
+                ->with(['categories', 'author', 'media'])
+                ->whereNotIn('id', $latestBlog->pluck('id'))
+                ->latest('published_at')
+                ->take(6 - $heroPool->count())
+                ->get();
+            $heroPool = $heroPool->concat($moreBlog);
+        }
+
+        $heroItems = $heroPool
+            ->sortByDesc(fn ($item): int => ($item->published_at ?? $item->created_at)?->timestamp ?? 0)
             ->take(6)
             ->values();
 
@@ -141,23 +153,12 @@ class HomeController extends Controller
             ->get()
             ->groupBy('placement');
 
-        // 7. Editorial Stories Showcase (Ujjain Journal & Stories)
+        // 7. Editorial Stories Showcase (Latest 4 published /blog stories)
         $stories = Article::published()
             ->with(['categories', 'author', 'media'])
-            ->whereNotIn('id', $usedArticleIds)
             ->latest('published_at')
             ->take(4)
             ->get();
-
-        if ($stories->count() < 4) {
-            $fallbackStories = Article::published()
-                ->with(['categories', 'author', 'media'])
-                ->whereNotIn('id', $stories->pluck('id'))
-                ->latest('published_at')
-                ->take(4 - $stories->count())
-                ->get();
-            $stories = $stories->concat($fallbackStories)->values();
-        }
 
         return view('welcome', compact(
             'heroItems',
