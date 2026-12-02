@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,28 @@ class ExternalHeadline extends Model
     public function categories()
     {
         return $this->belongsToMany(Category::class);
+    }
+
+    /**
+     * Scope headlines to Ujjain-related news by category tag or city keywords.
+     */
+    public function scopeUjjainRelated(Builder $query): Builder
+    {
+        $keywords = [
+            'उज्जैन', 'ujjain', 'महाकाल', 'mahakal', 'क्षिप्रा', 'शिप्रा', 'shipra', 'kshipra',
+            'सिंहस्थ', 'simhastha', 'रामघाट', 'कालभैरव', 'हरसिद्धि', 'मंगलनाथ', 'चिंतामण',
+            'फ्रीगंज', 'freeganj', 'नानाखेड़ा', 'nanakheda', 'माधव नगर', 'चिमनगंज',
+            'बड़नगर', 'खाचरौद', 'महिदपुर', 'तराना', 'घट्टिया', 'नागदा', 'उन्हेल', 'चरक',
+        ];
+
+        return $query->where(function (Builder $q) use ($keywords): void {
+            $q->whereHas('categories', fn (Builder $catQuery) => $catQuery->where('slug', 'ujjain-news'));
+
+            foreach ($keywords as $word) {
+                $q->orWhere('title', 'like', '%'.$word.'%')
+                    ->orWhere('original_snippet', 'like', '%'.$word.'%');
+            }
+        });
     }
 
     /**

@@ -53,24 +53,15 @@ class HomeController extends Controller
         $usedArticleIds = $heroItems->whereInstanceOf(Article::class)->pluck('id')->toArray();
         $usedExternalIds = $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray();
 
-        // 2. Breaking News (Latest live news sources + recent editorial articles sorted strictly by recency)
-        $breakingExternal = ExternalHeadline::with(['categories', 'newsSource'])
+        // 2. Breaking News (Strictly Ujjain-related news, never duplicating Hero items)
+        $breakingNews = ExternalHeadline::with(['categories', 'newsSource'])
+            ->ujjainRelated()
             ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
             ->take(6)
             ->get();
 
-        $breakingArticles = Article::published()
-            ->with(['categories', 'author', 'media'])
-            ->whereNotIn('id', $usedArticleIds)
-            ->latest('published_at')
-            ->take(3)
-            ->get();
-
-        $breakingNews = $breakingExternal->concat($breakingArticles)
-            ->sortByDesc(fn ($item) => $item->published_at ?? $item->created_at)
-            ->take(6)
-            ->values();
+        $usedExternalIds = array_merge($usedExternalIds, $breakingNews->pluck('id')->toArray());
 
         // 3. Yellow Pages / Local Businesses Showcase
         $featuredBusinesses = Business::with(['categories', 'neighborhoods', 'media'])
@@ -82,36 +73,39 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        // 5. Top ticker, neighborhoods & latest external headlines (Prioritize Ujjain News)
+        // 4. Neighborhoods & Latest Ujjain Headlines (Strictly Ujjain-related news, never duplicating Hero or Breaking News)
         $neighborhoods = Neighborhood::orderBy('name')->get();
         $latestHeadlines = ExternalHeadline::with(['categories', 'newsSource'])
-            ->whereHas('categories', fn ($q) => $q->where('slug', 'ujjain-news'))
+            ->ujjainRelated()
+            ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
             ->take(6)
             ->get();
 
-        if ($latestHeadlines->count() < 6) {
-            $fallbackHeadlines = ExternalHeadline::with(['categories', 'newsSource'])
-                ->whereNotIn('id', $latestHeadlines->pluck('id'))
-                ->latest('published_at')
-                ->take(6 - $latestHeadlines->count())
-                ->get();
-            $latestHeadlines = $latestHeadlines->concat($fallbackHeadlines)->take(6)->values();
-        }
+        $usedExternalIds = array_merge($usedExternalIds, $latestHeadlines->pluck('id')->toArray());
 
-        // 6. Admin-managed advertisements
+        // 5. Admin-managed advertisements
         $advertisements = Advertisement::with('media')
             ->active()
             ->orderBy('order')
             ->get()
             ->groupBy('placement');
 
-        // 7. Editorial Stories Showcase (Latest 4 published /blog stories)
+        // 6. Editorial Stories Showcase (Latest published /blog stories, avoiding duplicates from Hero)
         $stories = Article::published()
             ->with(['categories', 'author', 'media'])
+            ->whereNotIn('id', $usedArticleIds)
             ->latest('published_at')
             ->take(4)
             ->get();
+
+        if ($stories->isEmpty()) {
+            $stories = Article::published()
+                ->with(['categories', 'author', 'media'])
+                ->latest('published_at')
+                ->take(4)
+                ->get();
+        }
 
         return view('welcome', compact(
             'heroItems',

@@ -205,4 +205,84 @@ class ExternalHeadlinesTest extends TestCase
         $this->assertTrue($heroItems->pluck('title')->contains('Second Latest Blog Story'));
         $this->assertFalse($heroItems->pluck('title')->contains('Older Blog Story'));
     }
+
+    public function test_homepage_breaking_news_shows_ujjain_only_and_no_duplicates_exist(): void
+    {
+        $source = NewsSource::factory()->create(['name' => 'bhasker']);
+        $ujjainCategory = Category::firstOrCreate(
+            ['slug' => 'ujjain-news'],
+            ['name' => 'उज्जैन समाचार', 'type' => 'both']
+        );
+
+        // 4 newest non-Ujjain news items (will fill Hero slots, must NOT appear in Breaking or Latest Ujjain)
+        for ($i = 1; $i <= 4; $i++) {
+            ExternalHeadline::create([
+                'news_source_id' => $source->id,
+                'title' => "Gwalior City Report {$i}",
+                'original_snippet' => "Report from Gwalior district {$i}",
+                'source_url' => "https://example.com/gwalior-{$i}",
+                'guid' => "gwalior-guid-{$i}",
+                'published_at' => now()->subMinutes($i),
+                'fetched_at' => now(),
+            ]);
+        }
+
+        // 12 Ujjain-related headlines (6 for Breaking News + 6 for Latest Ujjain Headlines)
+        for ($i = 1; $i <= 12; $i++) {
+            $headline = ExternalHeadline::create([
+                'news_source_id' => $source->id,
+                'title' => "उज्जैन महाकाल अपडेट {$i}",
+                'original_snippet' => "उज्जैन शहर की ताजा खबर {$i}",
+                'source_url' => "https://example.com/ujjain-{$i}",
+                'guid' => "ujjain-guid-{$i}",
+                'published_at' => now()->subMinutes(10 + $i),
+                'fetched_at' => now(),
+            ]);
+            $headline->categories()->attach($ujjainCategory->id);
+        }
+
+        // Extra non-Ujjain older news that must be excluded from Breaking News & Latest Ujjain Headlines
+        ExternalHeadline::create([
+            'news_source_id' => $source->id,
+            'title' => 'Chhatarpur Unrelated Crime Update',
+            'original_snippet' => 'Happened in Chhatarpur.',
+            'source_url' => 'https://example.com/chhatarpur',
+            'guid' => 'chhatarpur-guid-1',
+            'published_at' => now()->subMinutes(11),
+            'fetched_at' => now(),
+        ]);
+
+        // 6 Blog articles (2 in Hero, 4 in Stories without duplicating)
+        for ($i = 1; $i <= 6; $i++) {
+            Article::factory()->create([
+                'title' => "Editorial Story {$i}",
+                'status' => 'published',
+                'published_at' => now()->subDays($i),
+            ]);
+        }
+
+        $response = $this->get('/');
+        $response->assertStatus(200);
+
+        $heroIds = $response->viewData('heroItems')->whereInstanceOf(ExternalHeadline::class)->pluck('id')->all();
+        $breakingIds = $response->viewData('breakingNews')->pluck('id')->all();
+        $latestIds = $response->viewData('latestHeadlines')->pluck('id')->all();
+
+        // Breaking News & Latest Ujjain Headlines only contain Ujjain news
+        $this->assertCount(6, $breakingIds);
+        $this->assertCount(6, $latestIds);
+        $this->assertFalse($response->viewData('breakingNews')->pluck('title')->contains('Chhatarpur Unrelated Crime Update'));
+        $this->assertFalse($response->viewData('latestHeadlines')->pluck('title')->contains('Chhatarpur Unrelated Crime Update'));
+
+        // Zero duplicates across Hero, Breaking News, and Latest Ujjain Headlines
+        $this->assertEmpty(array_intersect($heroIds, $breakingIds));
+        $this->assertEmpty(array_intersect($heroIds, $latestIds));
+        $this->assertEmpty(array_intersect($breakingIds, $latestIds));
+
+        // Zero duplicate Articles between Hero Carousel and Stories section
+        $heroArticleIds = $response->viewData('heroItems')->whereInstanceOf(Article::class)->pluck('id')->all();
+        $storyIds = $response->viewData('stories')->pluck('id')->all();
+        $this->assertCount(4, $storyIds);
+        $this->assertEmpty(array_intersect($heroArticleIds, $storyIds));
+    }
 }
