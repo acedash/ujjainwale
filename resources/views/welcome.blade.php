@@ -700,36 +700,6 @@
             </section>
         @endif
 
-        <!-- ============================================== -->
-        <!-- 3. CATEGORY 1 (Curated Featured Category)     -->
-        <!-- ============================================== -->
-        @if($category1 && $category1->feedItems->isNotEmpty())
-            @php
-                $cat1Name = str_replace('उज्जैन>', '', $category1->name);
-            @endphp
-            <section aria-label="{{ $cat1Name }}">
-                <div class="flex items-end justify-between border-b border-gray-200 pb-4 mb-8">
-                    <div>
-                        <span class="text-gray-700 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-gray-50 px-3 py-0.5 rounded-full border border-gray-200">
-                            Featured Category
-                        </span>
-                        <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
-                            {{ $cat1Name }}
-                        </h2>
-                    </div>
-                    <a href="{{ route('categories.show', $category1) }}" class="font-sans font-bold text-xs text-gray-600 hover:text-ink transition-colors uppercase tracking-widest">
-                        View All in {{ $cat1Name }} &rarr;
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                    @foreach($category1->feedItems->take(4) as $article)
-                        <x-article-card :article="$article" variant="standard" />
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
         <!-- In-Feed Leaderboard Sponsor Ad (Admin Managed) -->
         @if($inFeedAd)
             @if($inFeedAd->ad_code)
@@ -803,66 +773,6 @@
                     </div>
                 @endif
             @endif
-        @endif
-
-        <!-- ============================================== -->
-        <!-- 4. CATEGORY 2 (Curated Featured Category)     -->
-        <!-- ============================================== -->
-        @if($category2 && $category2->feedItems->isNotEmpty())
-            @php
-                $cat2Name = str_replace('उज्जैन>', '', $category2->name);
-            @endphp
-            <section aria-label="{{ $cat2Name }}">
-                <div class="flex items-end justify-between border-b border-gray-200 pb-4 mb-8">
-                    <div>
-                        <span class="text-gray-700 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-gray-50 px-3 py-0.5 rounded-full border border-gray-200">
-                            Spotlight
-                        </span>
-                        <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
-                            {{ $cat2Name }}
-                        </h2>
-                    </div>
-                    <a href="{{ route('categories.show', $category2) }}" class="font-sans font-bold text-xs text-gray-600 hover:text-ink transition-colors uppercase tracking-widest">
-                        View All in {{ $cat2Name }} &rarr;
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                    @foreach($category2->feedItems->take(4) as $article)
-                        <x-article-card :article="$article" variant="standard" />
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        <!-- ============================================== -->
-        <!-- 5. CATEGORY 3 (Curated Featured Category)     -->
-        <!-- ============================================== -->
-        @if($category3 && $category3->feedItems->isNotEmpty())
-            @php
-                $cat3Name = str_replace('उज्जैन>', '', $category3->name);
-            @endphp
-            <section aria-label="{{ $cat3Name }}">
-                <div class="flex items-end justify-between border-b border-gray-200 pb-4 mb-8">
-                    <div>
-                        <span class="text-gray-700 font-sans font-bold text-xs tracking-widest uppercase mb-1 inline-flex items-center gap-1.5 bg-gray-50 px-3 py-0.5 rounded-full border border-gray-200">
-                            Culture &amp; Life
-                        </span>
-                        <h2 class="font-display font-black text-3xl md:text-4xl text-ink uppercase tracking-tight mt-2">
-                            {{ $cat3Name }}
-                        </h2>
-                    </div>
-                    <a href="{{ route('categories.show', $category3) }}" class="font-sans font-bold text-xs text-gray-600 hover:text-ink transition-colors uppercase tracking-widest">
-                        View All in {{ $cat3Name }} &rarr;
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                    @foreach($category3->feedItems->take(4) as $article)
-                        <x-article-card :article="$article" variant="standard" />
-                    @endforeach
-                </div>
-            </section>
         @endif
 
         <!-- ============================================== -->

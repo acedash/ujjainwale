@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Advertisement;
 use App\Models\Article;
 use App\Models\Business;
-use App\Models\Category;
 use App\Models\ExternalHeadline;
 use App\Models\Neighborhood;
 
@@ -73,53 +72,7 @@ class HomeController extends Controller
             ->take(6)
             ->values();
 
-        $usedArticleIds = array_merge($usedArticleIds, $breakingNews->whereInstanceOf(Article::class)->pluck('id')->toArray());
-        $usedExternalIds = array_merge($usedExternalIds, $breakingNews->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray());
-
-        // 3. Category 1, Category 2, Category 3 (Curated top editorial & local categories)
-        $categories = Category::whereIn('type', ['news', 'both'])
-            ->whereNotIn('slug', [
-                'makhapashhatha',
-                'vashashhasahatayahatha-lghakathae',
-                'business',
-                'civic',
-                'sports',
-                'food',
-            ])
-            ->with([
-                'articles' => function ($query) use ($usedArticleIds) {
-                    $query->published()
-                        ->whereNotIn('articles.id', $usedArticleIds)
-                        ->latest('published_at')
-                        ->limit(6)
-                        ->with(['categories', 'author']);
-                },
-                'externalHeadlines' => function ($query) use ($usedExternalIds) {
-                    $query->whereNotIn('external_headlines.id', $usedExternalIds)
-                        ->latest('published_at')
-                        ->limit(6)
-                        ->with(['categories', 'newsSource']);
-                },
-            ])
-            ->get();
-
-        foreach ($categories as $cat) {
-            $cat->feedItems = $cat->articles->concat($cat->externalHeadlines)
-                ->sortByDesc(fn ($item) => $item->published_at ?? $item->created_at)
-                ->take(4)
-                ->values();
-        }
-
-        $activeCategories = $categories
-            ->filter(fn ($cat) => $cat->feedItems->count() >= 2)
-            ->sortByDesc(fn ($cat) => $cat->feedItems->count())
-            ->values();
-
-        $category1 = $activeCategories->get(0);
-        $category2 = $activeCategories->get(1);
-        $category3 = $activeCategories->get(2);
-
-        // 4. Yellow Pages / Local Businesses Showcase
+        // 3. Yellow Pages / Local Businesses Showcase
         $featuredBusinesses = Business::with(['categories', 'neighborhoods', 'media'])
             ->withCount(['reviews' => fn ($q) => $q->where('is_approved', true)])
             ->withAvg(['reviews' => fn ($q) => $q->where('is_approved', true)], 'rating')
@@ -164,9 +117,6 @@ class HomeController extends Controller
             'heroItems',
             'breakingNews',
             'stories',
-            'category1',
-            'category2',
-            'category3',
             'featuredBusinesses',
             'neighborhoods',
             'latestHeadlines',
