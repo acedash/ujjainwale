@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\ExternalHeadline;
 use App\Models\NewsSource;
@@ -159,5 +160,36 @@ class ExternalHeadlinesTest extends TestCase
         $response->assertSee('Read on bhasker');
         $response->assertSee('Live News');
         $response->assertSee('article-prose');
+    }
+
+    public function test_homepage_hero_prioritizes_latest_news_over_older_articles(): void
+    {
+        $source = NewsSource::factory()->create(['name' => 'bhasker']);
+
+        for ($i = 1; $i <= 6; $i++) {
+            ExternalHeadline::create([
+                'news_source_id' => $source->id,
+                'title' => "Today Breaking News {$i}",
+                'source_url' => "https://example.com/today-{$i}",
+                'guid' => "today-guid-{$i}",
+                'published_at' => now()->subMinutes($i),
+                'fetched_at' => now(),
+            ]);
+        }
+
+        Article::factory()->create([
+            'title' => 'Old 2024 Editorial Story',
+            'status' => 'published',
+            'published_at' => now()->subYears(2),
+            'is_featured' => true,
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $heroItems = $response->viewData('heroItems');
+        $this->assertCount(6, $heroItems);
+        $this->assertFalse($heroItems->pluck('title')->contains('Old 2024 Editorial Story'));
+        $this->assertEquals('Today Breaking News 1', $heroItems->first()->title);
     }
 }

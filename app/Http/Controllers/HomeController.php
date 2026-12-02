@@ -13,89 +13,41 @@ class HomeController extends Controller
 {
     public function index()
     {
-        // 1. Hero Carousel Items (A dynamic curated blend of top Blog articles + top Live News sources)
-        // A. Priority to explicitly featured items
-        $featuredArticles = Article::published()
+        // 1. Hero Carousel Items (Chronologically latest news & recent editorial stories)
+        $recentExternal = ExternalHeadline::with(['categories', 'newsSource'])
+            ->latest('published_at')
+            ->take(6)
+            ->get();
+
+        $recentArticles = Article::published()
             ->with(['categories', 'author', 'media'])
-            ->where('is_featured', true)
             ->latest('published_at')
-            ->take(3)
+            ->take(6)
             ->get();
 
-        $featuredExternal = ExternalHeadline::with(['categories', 'newsSource'])
-            ->where('is_featured', true)
-            ->latest('published_at')
-            ->take(3)
-            ->get();
+        $heroItems = $recentExternal->concat($recentArticles)
+            ->sortByDesc(function ($item): int {
+                $timestamp = ($item->published_at ?? $item->created_at)?->timestamp ?? 0;
 
-        // B. Ensure both Blog articles AND External news sources are represented
-        $latestBlogArticles = Article::published()
-            ->with(['categories', 'author', 'media'])
-            ->whereNotIn('id', $featuredArticles->pluck('id'))
-            ->latest('published_at')
-            ->take(3)
-            ->get();
+                // Prioritize explicitly featured items published within the last 14 days
+                if ($item->is_featured && ($item->published_at ?? $item->created_at)?->gt(now()->subDays(14))) {
+                    $timestamp += 86400;
+                }
 
-        $latestExternalNews = ExternalHeadline::with(['categories', 'newsSource'])
-            ->whereNotIn('id', $featuredExternal->pluck('id'))
-            ->whereHas('categories', fn ($q) => $q->where('slug', 'ujjain-news'))
-            ->latest('published_at')
-            ->take(3)
-            ->get();
-
-        if ($latestExternalNews->count() < 3) {
-            $fallbackExternal = ExternalHeadline::with(['categories', 'newsSource'])
-                ->whereNotIn('id', $featuredExternal->pluck('id')->merge($latestExternalNews->pluck('id')))
-                ->latest('published_at')
-                ->take(3 - $latestExternalNews->count())
-                ->get();
-            $latestExternalNews = $latestExternalNews->concat($fallbackExternal);
-        }
-
-        // Merge: Blog Articles + External News sources
-        $blogItems = $featuredArticles->concat($latestBlogArticles)->unique('id')->values();
-        $externalItems = $featuredExternal->concat($latestExternalNews)->unique('id')->values();
-
-        // Interleave to give an engaging carousel alternating between top live news and in-depth blog stories
-        $heroItems = collect();
-        $maxCount = max($blogItems->count(), $externalItems->count());
-        for ($i = 0; $i < $maxCount; $i++) {
-            if ($externalItems->has($i)) {
-                $heroItems->push($externalItems->get($i));
-            }
-            if ($blogItems->has($i)) {
-                $heroItems->push($blogItems->get($i));
-            }
-        }
-
-        // Failsafe: if for any reason it's still empty, grab any latest published articles or headlines
-        if ($heroItems->isEmpty()) {
-            $fallbackArticles = Article::published()->latest('published_at')->take(3)->get();
-            $fallbackHeadlines = ExternalHeadline::latest('published_at')->take(3)->get();
-            $heroItems = $fallbackHeadlines->concat($fallbackArticles)->take(6)->values();
-        }
-
-        $heroItems = $heroItems->take(6)->values();
+                return $timestamp;
+            })
+            ->take(6)
+            ->values();
 
         $usedArticleIds = $heroItems->whereInstanceOf(Article::class)->pluck('id')->toArray();
         $usedExternalIds = $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray();
 
-        // 2. Breaking News (Curated mix of top live news sources + editorial stories)
+        // 2. Breaking News (Latest live news sources + recent editorial articles sorted strictly by recency)
         $breakingExternal = ExternalHeadline::with(['categories', 'newsSource'])
             ->whereNotIn('id', $usedExternalIds)
-            ->whereHas('categories', fn ($q) => $q->where('slug', 'ujjain-news'))
             ->latest('published_at')
-            ->take(4)
+            ->take(6)
             ->get();
-
-        if ($breakingExternal->count() < 4) {
-            $fallbackBreaking = ExternalHeadline::with(['categories', 'newsSource'])
-                ->whereNotIn('id', array_merge($usedExternalIds, $breakingExternal->pluck('id')->toArray()))
-                ->latest('published_at')
-                ->take(4 - $breakingExternal->count())
-                ->get();
-            $breakingExternal = $breakingExternal->concat($fallbackBreaking);
-        }
 
         $breakingArticles = Article::published()
             ->with(['categories', 'author', 'media'])
