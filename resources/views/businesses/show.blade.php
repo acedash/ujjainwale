@@ -21,12 +21,12 @@
     <div class="bg-gray-50/70 min-h-screen pb-24 font-sans" x-data="{ lightbox: false, lightboxSrc: '' }">
         
         <!-- Breadcrumbs Navigation -->
-        <nav class="bg-white border-b border-gray-100 py-3.5">
+        <nav class="bg-white border-b border-gray-100 py-4">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <ol class="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500">
+                <ol class="flex items-center flex-wrap gap-2 text-sm sm:text-base text-gray-500">
                     <li>
-                        <a href="{{ route('home') }}" class="hover:text-city-accent transition-colors flex items-center gap-1 font-medium">
-                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <a href="{{ route('home') }}" class="hover:text-city-accent transition-colors flex items-center gap-1.5 font-medium">
+                            <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                             Home
                         </a>
                     </li>

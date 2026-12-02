@@ -12,12 +12,12 @@
     <div class="bg-gray-50/70 min-h-screen pb-24 font-sans">
 
         <!-- Breadcrumbs Navigation -->
-        <nav class="bg-white border-b border-gray-100 py-3.5">
+        <nav class="bg-white border-b border-gray-100 py-4">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <ol class="flex items-center flex-wrap gap-2 text-xs sm:text-sm text-gray-500">
+                <ol class="flex items-center flex-wrap gap-2 text-sm sm:text-base text-gray-500">
                     <li>
-                        <a href="{{ route('home') }}" class="hover:text-[#FE3813] transition-colors flex items-center gap-1 font-medium">
-                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <a href="{{ route('home') }}" class="hover:text-[#FE3813] transition-colors flex items-center gap-1.5 font-medium">
+                            <svg class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                             Home
                         </a>
                     </li>
@@ -181,11 +181,11 @@
                     @if(isset($relatedHeadlines) && $relatedHeadlines->isNotEmpty())
                         <div class="bg-white rounded-3xl p-6 border border-gray-200/70 shadow-xs">
                             <div class="flex items-center justify-between pb-3 mb-5 border-b border-gray-100">
-                                <h3 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+                                <h3 class="font-display font-bold text-xl text-ink flex items-center gap-2">
                                     <span class="w-1.5 h-5 bg-[#FE3813] rounded-full inline-block"></span>
                                     More Live News
                                 </h3>
-                                <a href="{{ route('external.index') }}" class="text-xs font-bold text-[#FE3813] hover:underline">All &rarr;</a>
+                                <a href="{{ route('external.index') }}" class="text-sm font-bold text-[#FE3813] hover:underline">All &rarr;</a>
                             </div>
 
                             <div class="space-y-4 divide-y divide-gray-100">
@@ -195,7 +195,7 @@
                                         $relTime = ($rel->published_at ?? $rel->fetched_at)?->diffForHumans();
                                     @endphp
                                     <article class="flex items-start gap-3.5 pt-4 first:pt-0 group">
-                                        <a href="{{ route('external.show', $rel) }}" class="w-20 h-20 rounded-xl overflow-hidden bg-white shrink-0 block border border-gray-100">
+                                        <a href="{{ route('external.show', $rel) }}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-white shrink-0 block border border-gray-100">
                                             @if($rel->thumbnail_url)
                                                 <img src="{{ $rel->thumbnail_url }}"
                                                      alt="{{ $rel->title }}"
@@ -208,14 +208,14 @@
                                             @endif
                                         </a>
                                         <div class="min-w-0 flex-grow">
-                                            <span class="text-[10px] font-bold text-[#FE3813] uppercase tracking-wider block mb-0.5 truncate">
+                                            <span class="text-xs font-bold text-[#FE3813] uppercase tracking-wider block mb-1 truncate">
                                                 {{ $relSource }}
                                             </span>
-                                            <h4 class="font-display font-bold text-sm text-ink group-hover:text-[#FE3813] transition-colors line-clamp-2 leading-snug mb-1">
+                                            <h4 class="font-display font-bold text-base sm:text-[17px] text-ink group-hover:text-[#FE3813] transition-colors line-clamp-2 leading-snug mb-1.5">
                                                 <a href="{{ route('external.show', $rel) }}">{{ $rel->title }}</a>
                                             </h4>
                                             @if($relTime)
-                                                <span class="text-[11px] text-gray-400">{{ $relTime }}</span>
+                                                <span class="text-xs text-gray-500">{{ $relTime }}</span>
                                             @endif
                                         </div>
                                     </article>
@@ -227,12 +227,12 @@
                     <!-- News Categories Widget -->
                     @if(isset($categories) && $categories->isNotEmpty())
                         <div class="bg-white rounded-3xl p-6 border border-gray-200/70 shadow-xs">
-                            <h3 class="font-display font-bold text-base text-ink pb-3 mb-4 border-b border-gray-100">
+                            <h3 class="font-display font-bold text-lg text-ink pb-3 mb-4 border-b border-gray-100">
                                 News Topics &middot; विषय
                             </h3>
                             <div class="flex flex-wrap gap-2">
                                 @foreach($categories as $cat)
-                                    <a href="{{ route('external.index', ['category' => $cat->slug]) }}" class="px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-[#FE3813] hover:text-white text-gray-700 border border-gray-200/70 text-xs font-semibold transition-colors">
+                                    <a href="{{ route('external.index', ['category' => $cat->slug]) }}" class="px-3.5 py-1.5 rounded-xl bg-gray-50 hover:bg-[#FE3813] hover:text-white text-gray-700 border border-gray-200/70 text-sm font-semibold transition-colors">
                                         {{ str_replace('उज्जैन>', '', $cat->name) }}
                                     </a>
                                 @endforeach
