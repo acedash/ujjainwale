@@ -1,8 +1,11 @@
-<x-app-layout>
+<x-app-layout :title="$category->name . ' - News'">
     <div class="bg-paper border-b border-newsprint py-12 px-6">
         <div class="max-w-7xl mx-auto text-center">
-            <span class="text-amber-800 font-sans font-bold text-xs tracking-wider uppercase mb-2 inline-flex items-center gap-1.5 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">Category</span>
-            <h1 class="font-display font-black text-5xl md:text-6xl text-ink">{{ $category->name }}</h1>
+            <span class="text-[#FE3813] font-sans font-bold text-xs tracking-widest uppercase mb-3 inline-flex items-center gap-1.5 bg-red-50 px-3.5 py-1 rounded-full border border-red-200/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FE3813]"></span>
+                News
+            </span>
+            <h1 class="font-display font-black text-4xl sm:text-5xl md:text-6xl text-ink leading-tight">{{ str_replace('उज्जैन>', '', $category->name) }}</h1>
         </div>
     </div>
 
