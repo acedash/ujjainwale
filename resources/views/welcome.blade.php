@@ -851,24 +851,39 @@
                                     <a href="{{ route('external.show', $fbPost) }}">{{ $fbPost->title }}</a>
                                 </h3>
 
-                                @if($showSnippet)
-                                    <p class="text-[13px] text-slate-600 font-sans leading-relaxed {{ $fbPost->thumbnail_url ? 'line-clamp-3' : 'line-clamp-5' }} mb-3">
-                                        {{ $fbSnippetTrimmed }}
-                                    </p>
-                                @endif
+                                @if($fbPost->facebook_embed_src)
+                                    <!-- Official Meta Embedded Post (100% free & native) -->
+                                    <div class="w-full overflow-hidden rounded-xl border border-slate-200/80 bg-white mt-2 flex-1">
+                                        <iframe src="{{ $fbPost->facebook_embed_src }}"
+                                                title="{{ $fbPost->title }}"
+                                                class="w-full border-0 overflow-hidden"
+                                                height="360"
+                                                scrolling="no"
+                                                frameborder="0"
+                                                allowfullscreen="true"
+                                                loading="lazy"
+                                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+                                    </div>
+                                @else
+                                    @if($showSnippet)
+                                        <p class="text-[13px] text-slate-600 font-sans leading-relaxed {{ $fbPost->thumbnail_url ? 'line-clamp-3' : 'line-clamp-5' }} mb-3">
+                                            {{ $fbSnippetTrimmed }}
+                                        </p>
+                                    @endif
 
-                                <!-- Embedded Photo Attachment (cleanly omitted if missing or blocked) -->
-                                @if($fbPost->thumbnail_url)
-                                    <a href="{{ route('external.show', $fbPost) }}" data-fb-media class="block mt-auto pt-1">
-                                        <div class="aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
-                                            <img src="{{ $fbPost->thumbnail_url }}"
-                                                 alt="{{ $fbPost->title }}"
-                                                 loading="lazy"
-                                                 referrerpolicy="no-referrer"
-                                                 onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.closest('[data-fb-media]')?.remove(); }"
-                                                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
-                                        </div>
-                                    </a>
+                                    <!-- Embedded Photo Attachment (cleanly omitted if missing or blocked) -->
+                                    @if($fbPost->thumbnail_url)
+                                        <a href="{{ route('external.show', $fbPost) }}" data-fb-media class="block mt-auto pt-1">
+                                            <div class="aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
+                                                <img src="{{ $fbPost->thumbnail_url }}"
+                                                     alt="{{ $fbPost->title }}"
+                                                     loading="lazy"
+                                                     referrerpolicy="no-referrer"
+                                                     onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.closest('[data-fb-media]')?.remove(); }"
+                                                     class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                                            </div>
+                                        </a>
+                                    @endif
                                 @endif
                             </div>
 

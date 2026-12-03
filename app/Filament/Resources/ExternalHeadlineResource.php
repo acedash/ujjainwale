@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ExternalHeadlineResource\Pages;
 use App\Models\ExternalHeadline;
+use App\Models\NewsSource;
 use App\Services\HeadlineCategorizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -19,20 +20,70 @@ class ExternalHeadlineResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    /**
+     * Normalize Facebook Embed snippets and backfill source URL before saving.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function prepareRecordData(array $data): array
+    {
+        $rawEmbed = $data['embed_html'] ?? null;
+        if (is_string($rawEmbed) && trim($rawEmbed) !== '') {
+            $normalizedEmbed = ExternalHeadline::normalizeFacebookEmbed($rawEmbed);
+            $data['embed_html'] = $normalizedEmbed;
+
+            if (empty($data['source_url'])) {
+                $data['source_url'] = ExternalHeadline::extractFacebookPostUrl($rawEmbed)
+                    ?? ExternalHeadline::extractFacebookPostUrl($normalizedEmbed)
+                    ?? 'https://www.facebook.com/groups/UjjainWale';
+            }
+        }
+
+        if (empty($data['source_url'])) {
+            $data['source_url'] = 'https://www.facebook.com/groups/UjjainWale';
+        }
+
+        return $data;
+    }
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
+                Forms\Components\Select::make('news_source_id')
+                    ->label('Source')
+                    ->relationship('newsSource', 'name')
+                    ->required()
+                    ->default(fn (): ?int => NewsSource::where('name', 'Ujjainwale FB')->value('id'))
+                    ->searchable()
+                    ->preload(),
+                Forms\Components\DateTimePicker::make('published_at')
+                    ->label('Published At')
+                    ->default(fn () => now()),
                 Forms\Components\TextInput::make('title')
+                    ->label('Headline / Post Title')
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
+                Forms\Components\Textarea::make('embed_html')
+                    ->label('Facebook Embed Code or Post URL (100% Free Official Embed)')
+                    ->rows(3)
+                    ->placeholder('<iframe src="https://www.facebook.com/plugins/post.php?..." ...></iframe> OR https://www.facebook.com/groups/UjjainWale/posts/...')
+                    ->helperText('On a public Facebook Group post: click ••• → Embed → Copy Code and paste here (or paste the post link directly).')
+                    ->columnSpanFull(),
                 Forms\Components\Textarea::make('original_snippet')
-                    ->label('Summary / Snippet')
+                    ->label('Summary / Snippet (Optional when using FB Embed)')
                     ->rows(3)
                     ->columnSpanFull(),
+                Forms\Components\TextInput::make('source_url')
+                    ->label('Original Post / Source URL')
+                    ->url()
+                    ->maxLength(255)
+                    ->helperText('Auto-extracted if you pasted a Facebook Embed Code above.')
+                    ->columnSpanFull(),
                 Forms\Components\TextInput::make('thumbnail_url')
-                    ->label('Image URL')
+                    ->label('Image URL (Optional)')
                     ->url()
                     ->maxLength(500)
                     ->columnSpanFull(),
@@ -107,7 +158,8 @@ class ExternalHeadlineResource extends Resource
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->url(fn (ExternalHeadline $record) => $record->source_url)
                     ->openUrlInNewTab(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->mutateFormDataUsing(fn (array $data): array => static::prepareRecordData($data)),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([

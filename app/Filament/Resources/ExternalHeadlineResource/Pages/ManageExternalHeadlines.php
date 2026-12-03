@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\ExternalHeadlineResource\Pages;
 
 use App\Filament\Resources\ExternalHeadlineResource;
+use App\Models\Category;
+use App\Models\NewsSource;
 use App\Services\HeadlineCategorizerService;
 use Filament\Actions;
 use Filament\Notifications\Notification;
@@ -16,6 +18,21 @@ class ManageExternalHeadlines extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            Actions\CreateAction::make('embed_fb_post')
+                ->label('Embed Ujjainwale FB Post')
+                ->icon('heroicon-o-code-bracket')
+                ->color('primary')
+                ->modalHeading('Embed Public UjjainWale Group Post')
+                ->modalDescription('Open a public post on UjjainWale Facebook Group → click ••• → Embed → Copy Code, then paste it below.')
+                ->fillForm(fn (): array => [
+                    'news_source_id' => NewsSource::where('name', 'Ujjainwale FB')->value('id'),
+                    'published_at' => now(),
+                    'categories' => array_filter([
+                        Category::where('slug', 'ujjain-news')->value('id'),
+                    ]),
+                ])
+                ->mutateFormDataUsing(fn (array $data): array => ExternalHeadlineResource::prepareRecordData($data)),
+
             Actions\Action::make('fetch_news')
                 ->label('Fetch Live News')
                 ->icon('heroicon-o-arrow-path')
@@ -54,7 +71,8 @@ class ManageExternalHeadlines extends ManageRecords
                         ->send();
                 }),
 
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()
+                ->mutateFormDataUsing(fn (array $data): array => ExternalHeadlineResource::prepareRecordData($data)),
         ];
     }
 }

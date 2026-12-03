@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class ExternalHeadline extends Model
 {
@@ -16,6 +17,7 @@ class ExternalHeadline extends Model
         'title',
         'original_snippet',
         'ai_summary',
+        'embed_html',
         'source_url',
         'thumbnail_url',
         'guid',
@@ -68,6 +70,125 @@ class ExternalHeadline extends Model
                     ->orWhere('original_snippet', 'like', '%'.$word.'%');
             }
         });
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (ExternalHeadline $headline): void {
+            if (empty($headline->guid)) {
+                $headline->guid = 'manual_'.Str::uuid();
+            }
+
+            if (empty($headline->fetched_at)) {
+                $headline->fetched_at = now();
+            }
+
+            if (empty($headline->published_at)) {
+                $headline->published_at = now();
+            }
+        });
+    }
+
+    /**
+     * Normalize a pasted Facebook Embed Code (iframe or div.fb-post) or post URL
+     * into a safe Meta Embedded Post plugin URL.
+     */
+    public static function normalizeFacebookEmbed(?string $raw): ?string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return null;
+        }
+
+        if (preg_match('/<iframe[^>]+src=["\']([^"\']+)["\']/i', $raw, $match)) {
+            $src = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (static::isValidFacebookPluginUrl($src)) {
+                return $src;
+            }
+        }
+
+        if (static::isValidFacebookPluginUrl($raw)) {
+            return $raw;
+        }
+
+        $postUrl = static::extractFacebookPostUrl($raw);
+        if (! $postUrl) {
+            return null;
+        }
+
+        $isVideo = (bool) preg_match('/\/(videos|reel|watch)\b|fb\.watch/i', $postUrl);
+        $endpoint = $isVideo
+            ? 'https://www.facebook.com/plugins/video.php'
+            : 'https://www.facebook.com/plugins/post.php';
+
+        return $endpoint.'?'.http_build_query([
+            'href' => $postUrl,
+            'show_text' => 'true',
+            'width' => 500,
+        ]);
+    }
+
+    /**
+     * Extract the canonical Facebook post URL from an Embed snippet or direct link.
+     */
+    public static function extractFacebookPostUrl(?string $raw): ?string
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return null;
+        }
+
+        if (preg_match('/data-href=["\']([^"\']+)["\']/i', $raw, $match)) {
+            $raw = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        } elseif (preg_match('/<iframe[^>]+src=["\']([^"\']+)["\']/i', $raw, $match)) {
+            $src = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            parse_str((string) parse_url($src, PHP_URL_QUERY), $queryParams);
+            if (! empty($queryParams['href']) && is_string($queryParams['href'])) {
+                $raw = $queryParams['href'];
+            }
+        }
+
+        if (static::isValidFacebookPluginUrl($raw)) {
+            parse_str((string) parse_url($raw, PHP_URL_QUERY), $queryParams);
+            if (! empty($queryParams['href']) && is_string($queryParams['href'])) {
+                $raw = $queryParams['href'];
+            }
+        }
+
+        if (! filter_var($raw, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $host = strtolower((string) parse_url($raw, PHP_URL_HOST));
+        if (! preg_match('/(^|\.)(facebook\.com|fb\.com|fb\.watch)$/i', $host)) {
+            return null;
+        }
+
+        return $raw;
+    }
+
+    /**
+     * Verify a URL belongs to Meta's official Embedded Post/Video plugin endpoints.
+     */
+    protected static function isValidFacebookPluginUrl(string $url): bool
+    {
+        if (! filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        return in_array($host, ['www.facebook.com', 'facebook.com', 'web.facebook.com'], true)
+            && in_array($path, ['/plugins/post.php', '/plugins/video.php'], true);
+    }
+
+    /**
+     * Return a sanitized Meta Embedded Post plugin iframe URL if available.
+     */
+    public function getFacebookEmbedSrcAttribute(): ?string
+    {
+        return static::normalizeFacebookEmbed($this->embed_html);
     }
 
     /**

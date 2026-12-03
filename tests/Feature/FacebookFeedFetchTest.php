@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\SocialAccounts;
+use App\Filament\Resources\ExternalHeadlineResource\Pages\ManageExternalHeadlines;
 use App\Models\Category;
 use App\Models\ExternalHeadline;
 use App\Models\NewsSource;
@@ -340,5 +341,68 @@ XML;
 
         $this->assertSame('/storage/app/public/'.$expectedRelative, $existing->thumbnail_url);
         Storage::disk('public')->assertExists($expectedRelative);
+    }
+
+    public function test_normalizes_and_sanitizes_facebook_embed_codes_and_urls(): void
+    {
+        $iframeEmbed = '<iframe src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fgroups%2FUjjainWale%2Fposts%2F2739506799824513%2F&amp;show_text=true&amp;width=500" width="500" height="400"></iframe>';
+        $divEmbed = '<div id="fb-root"></div><script src="https://connect.facebook.net/en_US/sdk.js"></script><div class="fb-post" data-href="https://www.facebook.com/groups/UjjainWale/posts/2739506799824513/" data-width="500"></div>';
+        $directUrl = 'https://www.facebook.com/groups/UjjainWale/posts/2739506799824513/';
+
+        $normalizedIframe = ExternalHeadline::normalizeFacebookEmbed($iframeEmbed);
+        $this->assertNotNull($normalizedIframe);
+        $this->assertStringStartsWith('https://www.facebook.com/plugins/post.php?', $normalizedIframe);
+        $this->assertSame(
+            'https://www.facebook.com/groups/UjjainWale/posts/2739506799824513/',
+            ExternalHeadline::extractFacebookPostUrl($iframeEmbed)
+        );
+
+        $normalizedDiv = ExternalHeadline::normalizeFacebookEmbed($divEmbed);
+        $this->assertNotNull($normalizedDiv);
+        $this->assertStringStartsWith('https://www.facebook.com/plugins/post.php?', $normalizedDiv);
+        $this->assertSame(
+            'https://www.facebook.com/groups/UjjainWale/posts/2739506799824513/',
+            ExternalHeadline::extractFacebookPostUrl($divEmbed)
+        );
+
+        $normalizedUrl = ExternalHeadline::normalizeFacebookEmbed($directUrl);
+        $this->assertNotNull($normalizedUrl);
+        $this->assertStringStartsWith('https://www.facebook.com/plugins/post.php?', $normalizedUrl);
+
+        $this->assertNull(ExternalHeadline::normalizeFacebookEmbed('<script>alert(1)</script><iframe src="https://evil.com/phish"></iframe>'));
+    }
+
+    public function test_admin_can_embed_public_ujjainwale_group_post_and_render_on_homepage_and_detail(): void
+    {
+        Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+        $admin = User::factory()->create();
+        $admin->assignRole('Admin');
+
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+
+        $embedCode = '<iframe src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fgroups%2FUjjainWale%2Fposts%2F2739506799824513%2F&show_text=true&width=500" width="500" height="400"></iframe>';
+
+        Livewire::actingAs($admin)
+            ->test(ManageExternalHeadlines::class)
+            ->callAction('embed_fb_post', data: [
+                'news_source_id' => $fbSource->id,
+                'title' => 'UjjainWale Embedded Civic Update',
+                'embed_html' => $embedCode,
+            ])
+            ->assertHasNoActionErrors();
+
+        $headline = ExternalHeadline::where('title', 'UjjainWale Embedded Civic Update')->first();
+        $this->assertNotNull($headline);
+        $this->assertSame('https://www.facebook.com/groups/UjjainWale/posts/2739506799824513/', $headline->source_url);
+        $this->assertStringStartsWith('https://www.facebook.com/plugins/post.php?', (string) $headline->facebook_embed_src);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Ujjainwale FB')
+            ->assertSee('https://www.facebook.com/plugins/post.php?', false);
+
+        $this->get(route('external.show', $headline))
+            ->assertStatus(200)
+            ->assertSee('https://www.facebook.com/plugins/post.php?', false);
     }
 }

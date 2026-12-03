@@ -119,8 +119,20 @@
                         </div>
                     </header>
 
-                    <!-- Clean News Image -->
-                    @if($headline->thumbnail_url)
+                    <!-- Official Facebook Embedded Post OR Clean News Image -->
+                    @if($headline->facebook_embed_src)
+                        <div class="bg-white rounded-3xl p-4 sm:p-6 border border-blue-200/80 shadow-xs flex justify-center">
+                            <iframe src="{{ $headline->facebook_embed_src }}"
+                                    title="{{ $headline->title }}"
+                                    class="w-full max-w-[540px] border-0 overflow-hidden rounded-xl"
+                                    height="520"
+                                    scrolling="no"
+                                    frameborder="0"
+                                    allowfullscreen="true"
+                                    loading="lazy"
+                                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+                        </div>
+                    @elseif($headline->thumbnail_url)
                         <figure class="rounded-3xl overflow-hidden bg-gray-100 border border-gray-200/80 shadow-md">
                             <img src="{{ $headline->thumbnail_url }}"
                                  alt="{{ $headline->title }}"
