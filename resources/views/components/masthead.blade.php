@@ -12,7 +12,7 @@
                 </a>
                 
                 <!-- Weather / Date (Real Ujjain Temperature) -->
-                <div class="hidden sm:flex flex-col border-l border-gray-200 pl-3.5 sm:pl-4 py-0.5 relative z-50">
+                <div class="hidden lg:flex flex-col border-l border-gray-200 pl-3.5 sm:pl-4 py-0.5 relative z-50 whitespace-nowrap shrink-0">
                     <span class="text-[10px] font-sans font-bold text-gray-400 uppercase tracking-widest">{{ now()->format('l, M j') }}</span>
                     <span class="text-xs font-sans font-bold text-ink flex items-center gap-1.5 mt-0.5">
                         <svg class="w-3.5 h-3.5 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
@@ -22,14 +22,14 @@
             </div>
 
             <!-- Right Side: Desktop Nav (Right Aligned) + Actions -->
-            <div class="flex items-center justify-end gap-5 lg:gap-7 relative z-50">
+            <div class="flex items-center justify-end gap-4 lg:gap-6 relative z-50 min-w-0">
                 <!-- Desktop Nav -->
-                <nav class="hidden md:flex items-center space-x-4 lg:space-x-6 font-sans font-bold text-xs uppercase tracking-widest">
-                    <a href="{{ route('home') }}" class="py-2 transition-all relative {{ request()->routeIs('home') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Home</a>
+                <nav class="hidden md:flex items-center space-x-4 lg:space-x-6 font-sans font-bold text-xs uppercase tracking-widest shrink-0">
+                    <a href="{{ route('home') }}" class="py-2 whitespace-nowrap transition-all relative {{ request()->routeIs('home') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Home</a>
 
                     <!-- Categories Dropdown (News) -->
-                    <div x-data="{ open: false }" @mouseleave="open = false" class="relative">
-                        <button @mouseenter="open = true" @click="open = !open" class="text-gray-700 hover:text-ink transition-colors flex items-center gap-1 focus:outline-none py-2 font-bold text-xs uppercase tracking-widest">
+                    <div x-data="{ open: false }" @mouseleave="open = false" class="relative shrink-0">
+                        <button @mouseenter="open = true" @click="open = !open" class="text-gray-700 hover:text-ink transition-colors flex items-center gap-1 focus:outline-none py-2 font-bold text-xs uppercase tracking-widest whitespace-nowrap">
                             News
                             <svg :class="{'rotate-180': open}" class="w-3 h-3 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
@@ -68,40 +68,34 @@
                         </div>
                     </div>
 
-                    <a href="{{ route('blog') }}" class="py-2 transition-all relative {{ request()->routeIs('blog') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Stories</a>
+                    <a href="{{ route('blog') }}" class="py-2 whitespace-nowrap transition-all relative {{ request()->routeIs('blog') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Stories</a>
 
-                    <a href="{{ route('directory') }}" class="py-2 transition-all relative {{ request()->routeIs('directory*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Businesses</a>
+                    <a href="{{ route('directory') }}" class="py-2 whitespace-nowrap transition-all relative {{ request()->routeIs('directory*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Businesses</a>
 
-                    <a href="{{ route('external.index') }}" class="py-2 transition-all relative {{ request()->routeIs('external.*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Trending</a>
+                    <a href="{{ route('external.index') }}" class="py-2 whitespace-nowrap transition-all relative {{ request()->routeIs('external.*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Trending</a>
                     
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="py-2 transition-all relative {{ request()->routeIs('dashboard*') ? 'text-ink font-black after:content-[\'\'] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[3px] after:bg-[#FE3813] after:rounded-full' : 'text-gray-700 hover:text-ink' }}">Dashboard</a>
-
-                        @if(auth()->user()->hasRole(['Admin', 'Editor', 'Author']))
-                            <a href="{{ url('/portal') }}" class="py-2 text-purple-700 hover:text-purple-900 font-bold transition-colors">Staff Panel</a>
-                        @endif
-                    @else
-                        <a href="{{ route('login') }}" class="py-2 text-gray-700 hover:text-ink transition-colors">Log In</a>
-                    @endauth
+                    @guest
+                        <a href="{{ route('login') }}" class="py-2 whitespace-nowrap text-gray-700 hover:text-ink transition-colors">Log In</a>
+                    @endguest
                 </nav>
 
                 <!-- Action buttons -->
-                <div class="flex items-center space-x-3.5">
+                <div class="flex items-center space-x-2.5 sm:space-x-3 shrink-0">
                     <!-- CTA Button -->
-                    <a href="{{ route('directory.register') }}" class="hidden md:inline-flex items-center gap-1.5 bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-4 py-2 rounded-full shadow-sm shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:shadow-md hover:shadow-red-500/35 hover:-translate-y-0.5">
+                    <a href="{{ route('directory.register') }}" class="hidden md:inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 bg-[#FE3813] hover:bg-[#E02E0D] text-white font-black px-4 py-2 rounded-full shadow-sm shadow-red-500/25 transition-all text-xs tracking-wider uppercase font-sans hover:shadow-md hover:shadow-red-500/35 hover:-translate-y-0.5">
                         + List Business
                     </a>
 
                     @auth
                         <!-- User Account Dropdown -->
-                        <div x-data="{ userOpen: false }" @mouseleave="userOpen = false" class="relative hidden md:block">
+                        <div x-data="{ userOpen: false }" @mouseleave="userOpen = false" class="relative hidden md:block shrink-0">
                             <button @mouseenter="userOpen = true" @click="userOpen = !userOpen" 
-                                    class="flex items-center gap-2 py-1 px-2.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-ink font-sans font-bold text-xs transition-all focus:outline-none">
-                                <span class="w-6 h-6 rounded-full bg-[#FE3813] text-white flex items-center justify-center text-[11px] font-black uppercase">
+                                    class="flex items-center gap-2 whitespace-nowrap py-1 pl-1.5 pr-3 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-ink font-sans font-bold text-xs transition-all focus:outline-none">
+                                <span class="w-6 h-6 rounded-full bg-[#FE3813] text-white flex items-center justify-center text-[11px] font-black uppercase shrink-0">
                                     {{ substr(auth()->user()->name, 0, 1) }}
                                 </span>
-                                <span class="max-w-[85px] truncate">{{ auth()->user()->name }}</span>
-                                <svg :class="{'rotate-180': userOpen}" class="w-3.5 h-3.5 transition-transform duration-200 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                <span class="max-w-[110px] truncate">{{ auth()->user()->name }}</span>
+                                <svg :class="{'rotate-180': userOpen}" class="w-3.5 h-3.5 transition-transform duration-200 text-gray-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                             </button>
 
                             <!-- Dropdown panel -->
