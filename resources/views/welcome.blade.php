@@ -777,29 +777,31 @@
         @php
             $fbGroupUrl = $ujjainwaleFbSource?->website_url ?: 'https://www.facebook.com/groups/UjjainWale';
         @endphp
-        <section aria-label="Ujjainwale FB" class="bg-gradient-to-br from-blue-50/80 via-white to-slate-50 rounded-3xl p-6 md:p-8 border border-blue-200/80 shadow-xs">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-6 border-b border-blue-200/60 gap-4">
-                <div>
-                    <div class="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <span class="inline-flex items-center gap-1.5 text-[10px] font-sans font-black uppercase tracking-widest text-[#1877F2] bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-                            <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/>
-                            </svg>
-                            <span>Facebook Community &middot; सामुदायिक अपडेट्स</span>
-                        </span>
+        <section aria-label="Ujjainwale FB" class="bg-gradient-to-b from-[#F3F7FF] via-white to-slate-50/70 rounded-3xl p-6 md:p-8 border border-blue-200/80 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-5 mb-6 border-b border-blue-100 gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center shadow-sm shadow-blue-500/25 shrink-0">
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/>
+                        </svg>
                     </div>
-                    <h2 class="font-display font-black text-2xl md:text-3xl text-ink uppercase tracking-tight">
-                        Ujjainwale FB
-                    </h2>
+                    <div>
+                        <p class="text-[11px] font-sans font-bold uppercase tracking-widest text-[#1877F2] mb-0.5">
+                            UjjainWale Community &middot; फेसबुक ग्रुप अपडेट्स
+                        </p>
+                        <h2 class="font-display font-black text-2xl md:text-3xl text-ink uppercase tracking-tight leading-none">
+                            Ujjainwale FB
+                        </h2>
+                    </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-                    <a href="{{ $fbGroupUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-sans font-bold text-xs text-white bg-[#1877F2] hover:bg-[#166FE5] px-4 py-2 rounded-xl transition-all shadow-xs">
+                    <a href="{{ $fbGroupUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-sans font-bold text-xs text-white bg-[#1877F2] hover:bg-[#1565D8] px-4 py-2.5 rounded-xl transition-all shadow-xs hover:shadow-sm">
                         <span>Join Group</span>
-                        <span>&rarr;</span>
+                        <span>&#8599;</span>
                     </a>
                     @if(isset($ujjainwaleFbHeadlines) && $ujjainwaleFbHeadlines->isNotEmpty())
-                        <a href="{{ route('external.index', ['source' => 'facebook']) }}" class="inline-flex items-center gap-1 font-sans font-bold text-xs text-ink hover:text-[#1877F2] bg-white hover:bg-blue-50 px-4 py-2 rounded-xl transition-all border border-slate-200 hover:border-blue-200 shadow-xs">
+                        <a href="{{ route('external.index', ['source' => 'facebook']) }}" class="inline-flex items-center gap-1 font-sans font-bold text-xs text-slate-700 hover:text-[#1877F2] bg-white hover:bg-blue-50 px-4 py-2.5 rounded-xl transition-all border border-slate-200 hover:border-blue-200 shadow-2xs">
                             View All &rarr;
                         </a>
                     @endif
@@ -807,48 +809,85 @@
             </div>
 
             @if(isset($ujjainwaleFbHeadlines) && $ujjainwaleFbHeadlines->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                     @foreach($ujjainwaleFbHeadlines as $fbPost)
-                        <div class="bg-white rounded-2xl p-5 border border-blue-100 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group">
-                            <div>
-                                @if($fbPost->thumbnail_url)
-                                    <div class="h-44 -mx-5 -mt-5 mb-4 overflow-hidden rounded-t-2xl bg-gray-100">
-                                        <img src="{{ $fbPost->thumbnail_url }}"
-                                             alt="{{ $fbPost->title }}"
-                                             loading="lazy"
-                                             referrerpolicy="no-referrer"
-                                             onerror="this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
-                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        @php
+                            $fbTime = ($fbPost->published_at ?? $fbPost->fetched_at)?->diffForHumans();
+                            $fbPrimaryCat = $fbPost->categories->first(fn ($c) => $c->slug !== 'ujjain-news') ?? $fbPost->categories->first();
+                            $fbTitleTrimmed = trim((string) $fbPost->title);
+                            $fbSnippetTrimmed = trim((string) $fbPost->original_snippet);
+                            $showSnippet = $fbSnippetTrimmed !== '' && $fbSnippetTrimmed !== $fbTitleTrimmed;
+                        @endphp
+                        <article class="bg-white rounded-2xl p-5 border border-slate-200/80 hover:border-blue-300 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group h-full">
+                            <div class="flex flex-col flex-1">
+                                <!-- Social Post Header -->
+                                <div class="flex items-center justify-between gap-3 mb-3.5">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-8 h-8 rounded-full bg-blue-50 border border-blue-200/80 text-[#1877F2] flex items-center justify-center shrink-0">
+                                            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/>
+                                            </svg>
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-sans font-bold text-slate-800 truncate leading-tight">
+                                                {{ $fbPost->newsSource?->name ?: 'Ujjainwale FB' }}
+                                            </p>
+                                            @if($fbTime)
+                                                <p class="text-[11px] font-sans text-slate-400 leading-tight mt-0.5">
+                                                    {{ $fbTime }}
+                                                </p>
+                                            @endif
+                                        </div>
                                     </div>
-                                @endif
-                                <div class="flex items-center gap-2 mb-2 flex-wrap">
-                                    <span class="text-[10px] font-sans font-black text-[#1877F2] bg-blue-50 px-2 py-0.5 rounded border border-blue-200 uppercase tracking-wider">
-                                        {{ $fbPost->newsSource?->name ?: 'Ujjainwale FB' }}
-                                    </span>
-                                    @if($fbPost->categories->isNotEmpty())
-                                        @foreach($fbPost->categories->take(2) as $fbCat)
-                                            <span class="text-[10px] font-sans font-bold text-gray-700 bg-gray-50 px-2 py-0.5 rounded border border-gray-200">
-                                                {{ $fbCat->name }}
-                                            </span>
-                                        @endforeach
+                                    @if($fbPrimaryCat)
+                                        <span class="shrink-0 text-[10px] font-sans font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
+                                            {{ str_replace('उज्जैन>', '', $fbPrimaryCat->name) }}
+                                        </span>
                                     @endif
                                 </div>
-                                <h3 class="font-display font-bold text-base text-ink group-hover:text-[#1877F2] transition-colors line-clamp-2 leading-snug mb-2">
+
+                                <!-- Post Title & Excerpt -->
+                                <h3 class="font-display font-bold text-[17px] text-slate-900 group-hover:text-[#1877F2] transition-colors line-clamp-2 leading-snug mb-2">
                                     <a href="{{ route('external.show', $fbPost) }}">{{ $fbPost->title }}</a>
                                 </h3>
-                                @if($fbPost->original_snippet)
-                                    <p class="text-xs text-gray-600 line-clamp-2 font-light leading-relaxed mb-4">
-                                        {{ $fbPost->original_snippet }}
+
+                                @if($showSnippet)
+                                    <p class="text-[13px] text-slate-600 font-sans leading-relaxed {{ $fbPost->thumbnail_url ? 'line-clamp-3' : 'line-clamp-5' }} mb-3">
+                                        {{ $fbSnippetTrimmed }}
                                     </p>
                                 @endif
+
+                                <!-- Embedded Photo Attachment (cleanly omitted if missing or blocked) -->
+                                @if($fbPost->thumbnail_url)
+                                    <a href="{{ route('external.show', $fbPost) }}" data-fb-media class="block mt-auto pt-1">
+                                        <div class="aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
+                                            <img src="{{ $fbPost->thumbnail_url }}"
+                                                 alt="{{ $fbPost->title }}"
+                                                 loading="lazy"
+                                                 referrerpolicy="no-referrer"
+                                                 onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.closest('[data-fb-media]')?.remove(); }"
+                                                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
+                                        </div>
+                                    </a>
+                                @endif
                             </div>
-                            <div class="flex items-center justify-between pt-3 border-t border-gray-100 text-[11px] font-sans text-gray-400">
-                                <span>{{ ($fbPost->published_at ?? $fbPost->fetched_at)?->diffForHumans() }}</span>
-                                <a href="{{ route('external.show', $fbPost) }}" class="font-bold text-[#1877F2] hover:text-[#166FE5] transition-colors">
-                                    Read Post &rarr;
+
+                            <!-- Card Footer -->
+                            <div class="flex items-center justify-between pt-3.5 mt-4 border-t border-slate-100 text-xs font-sans">
+                                @if($fbPost->source_url)
+                                    <a href="{{ $fbPost->source_url }}" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-[#1877F2] font-medium transition-colors inline-flex items-center gap-1">
+                                        <span>Facebook</span>
+                                        <span>&#8599;</span>
+                                    </a>
+                                @else
+                                    <span class="text-slate-400">Community Post</span>
+                                @endif
+                                <a href="{{ route('external.show', $fbPost) }}" class="font-bold text-[#1877F2] hover:text-[#1565D8] transition-colors inline-flex items-center gap-1">
+                                    <span>Read Post</span>
+                                    <span>&rarr;</span>
                                 </a>
                             </div>
-                        </div>
+                        </article>
                     @endforeach
                 </div>
             @else

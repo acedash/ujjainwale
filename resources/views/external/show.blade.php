@@ -125,7 +125,7 @@
                             <img src="{{ $headline->thumbnail_url }}"
                                  alt="{{ $headline->title }}"
                                  referrerpolicy="no-referrer"
-                                 onerror="this.onerror=null; this.closest('figure').style.display='none';"
+                                 onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.closest('figure').style.display='none'; }"
                                  class="w-full max-h-[480px] object-cover">
                             <figcaption class="bg-white px-5 py-2.5 text-[11px] text-gray-500 font-medium border-t border-gray-100 flex items-center justify-between">
                                 <span>Visual courtesy: {{ $sourceName }}</span>

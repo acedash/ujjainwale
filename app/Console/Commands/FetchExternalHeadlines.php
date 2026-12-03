@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use SimplePie\SimplePie;
 
@@ -85,6 +86,7 @@ class FetchExternalHeadlines extends Command
 
         foreach ($posts as $post) {
             $headline = ExternalHeadline::where('guid', $post['guid'])->first();
+            $cachedThumb = $this->cacheFacebookImageIfNeeded($post['thumbnail_url'] ?? null, (string) $post['guid']);
 
             if (! $headline) {
                 $headline = ExternalHeadline::create([
@@ -93,12 +95,14 @@ class FetchExternalHeadlines extends Command
                     'original_snippet' => $post['original_snippet'],
                     'ai_summary' => null,
                     'source_url' => $post['source_url'],
-                    'thumbnail_url' => $post['thumbnail_url'],
+                    'thumbnail_url' => $cachedThumb,
                     'guid' => $post['guid'],
                     'published_at' => $post['published_at'],
                     'fetched_at' => now(),
                 ]);
                 $added++;
+            } elseif ($cachedThumb && $cachedThumb !== $headline->thumbnail_url) {
+                $headline->update(['thumbnail_url' => $cachedThumb]);
             }
 
             if ($source->default_category_id) {
@@ -151,22 +155,24 @@ class FetchExternalHeadlines extends Command
 
             $headline = ExternalHeadline::where('guid', $guid)->first();
 
+            $rawContent = (string) ($item->get_content() ?: $item->get_description() ?: '');
+            $thumbnail = null;
+            if ($enclosure = $item->get_enclosure()) {
+                $thumbnail = $enclosure->get_link() ?: $enclosure->get_thumbnail();
+            }
+            if (! $thumbnail && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawContent, $imgMatch)) {
+                $thumbnail = html_entity_decode($imgMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+
+            $cachedThumb = $this->cacheFacebookImageIfNeeded($thumbnail ?: $headline?->thumbnail_url, $guid);
+
             if (! $headline) {
                 $title = $item->get_title();
                 if (empty($title)) {
                     continue;
                 }
 
-                $rawContent = (string) ($item->get_content() ?: $item->get_description() ?: '');
                 $snippet = trim(html_entity_decode(strip_tags($rawContent), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-
-                $thumbnail = null;
-                if ($enclosure = $item->get_enclosure()) {
-                    $thumbnail = $enclosure->get_link() ?: $enclosure->get_thumbnail();
-                }
-                if (! $thumbnail && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawContent, $imgMatch)) {
-                    $thumbnail = html_entity_decode($imgMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                }
 
                 $headline = ExternalHeadline::create([
                     'news_source_id' => $source->id,
@@ -174,12 +180,14 @@ class FetchExternalHeadlines extends Command
                     'original_snippet' => $snippet,
                     'ai_summary' => null,
                     'source_url' => $item->get_permalink(),
-                    'thumbnail_url' => $thumbnail,
+                    'thumbnail_url' => $cachedThumb,
                     'guid' => $guid,
                     'published_at' => $item->get_date('Y-m-d H:i:s'),
                     'fetched_at' => now(),
                 ]);
                 $added++;
+            } elseif ($cachedThumb && $cachedThumb !== $headline->thumbnail_url) {
+                $headline->update(['thumbnail_url' => $cachedThumb]);
             }
 
             if ($source->default_category_id) {
@@ -206,5 +214,59 @@ class FetchExternalHeadlines extends Command
         }
 
         return $added;
+    }
+
+    /**
+     * Download and locally cache Facebook CDN thumbnails so browser CORP headers never block them.
+     */
+    protected function cacheFacebookImageIfNeeded(?string $url, string $guid): ?string
+    {
+        if (empty($url) || str_starts_with($url, '/storage/')) {
+            return $url;
+        }
+
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        if (! preg_match('/(fbcdn\.net|fbsbx\.com|facebook\.com)$/i', $host)) {
+            return $url;
+        }
+
+        $baseHash = sha1($guid !== '' ? $guid : $url);
+
+        foreach (['jpg', 'png', 'webp'] as $ext) {
+            $existingPath = "headlines/{$baseHash}.{$ext}";
+            if (Storage::disk('public')->exists($existingPath)) {
+                return '/storage/app/public/'.$existingPath;
+            }
+        }
+
+        try {
+            $response = Http::timeout(15)
+                ->withHeaders(['User-Agent' => 'Ujjain734Bot/1.0 (+https://ujjain734.com)'])
+                ->get($url);
+
+            if (! $response->successful()) {
+                return $url;
+            }
+
+            $contentType = strtolower((string) $response->header('Content-Type'));
+            if (! str_starts_with($contentType, 'image/')) {
+                return $url;
+            }
+
+            $ext = match (true) {
+                str_contains($contentType, 'png') => 'png',
+                str_contains($contentType, 'webp') => 'webp',
+                default => 'jpg',
+            };
+
+            $storagePath = "headlines/{$baseHash}.{$ext}";
+            Storage::disk('public')->put($storagePath, $response->body());
+
+            return '/storage/app/public/'.$storagePath;
+        } catch (Exception $e) {
+            Log::warning("Failed caching Facebook thumbnail {$url}: ".$e->getMessage());
+
+            return $url;
+        }
     }
 }

@@ -42,12 +42,12 @@
                     <div class="bg-white p-6 border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
                         <div>
                             @if($headline->thumbnail_url)
-                                <div class="h-48 -mx-6 -mt-6 mb-5 overflow-hidden rounded-t-2xl bg-gray-100">
+                                <div data-headline-media class="h-48 -mx-6 -mt-6 mb-5 overflow-hidden rounded-t-2xl bg-gray-100">
                                     <img src="{{ $headline->thumbnail_url }}" 
                                          alt="{{ $headline->title }}"
                                          referrerpolicy="no-referrer"
                                          loading="lazy"
-                                         onerror="this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
+                                         onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.closest('[data-headline-media]')?.remove(); }"
                                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                 </div>
                             @endif

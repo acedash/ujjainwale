@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\FacebookService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -283,5 +284,59 @@ XML;
         $response->assertStatus(200);
         $response->assertSee('Ujjainwale FB Community Alert');
         $response->assertDontSee('General Newspaper Headline');
+    }
+
+    public function test_fetch_headlines_caches_facebook_cdn_images_locally_and_updates_existing_rows(): void
+    {
+        config(['summarizer.provider' => 'fallback']);
+        Storage::fake('public');
+
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $fbSource->update([
+            'feed_url' => 'https://rss.app/feeds/ujjainwale-fbcdn-test.xml',
+            'active' => true,
+        ]);
+
+        $fbCdnUrl = 'https://scontent.fccu2-3.fna.fbcdn.net/v/photo-123.jpg';
+        $guid = 'fb-cdn-guid-123';
+
+        $existing = ExternalHeadline::create([
+            'news_source_id' => $fbSource->id,
+            'title' => 'Cached Photo Post',
+            'source_url' => 'https://www.facebook.com/groups/UjjainWale/posts/123',
+            'thumbnail_url' => $fbCdnUrl,
+            'guid' => $guid,
+            'published_at' => now(),
+            'fetched_at' => now(),
+        ]);
+
+        $rssXml = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>UjjainWale Facebook Group</title>
+    <item>
+      <guid>{$guid}</guid>
+      <title>Cached Photo Post</title>
+      <link>https://www.facebook.com/groups/UjjainWale/posts/123</link>
+      <pubDate>Wed, 02 Dec 2026 11:30:00 +0000</pubDate>
+      <description><![CDATA[<img src="{$fbCdnUrl}" /><div>Updated description</div>]]></description>
+    </item>
+  </channel>
+</rss>
+XML;
+
+        Http::fake([
+            'https://rss.app/feeds/ujjainwale-fbcdn-test.xml' => Http::response($rssXml, 200, ['Content-Type' => 'application/xml']),
+            $fbCdnUrl => Http::response('fake-jpeg-bytes', 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+
+        $this->artisan('app:fetch-headlines')->assertSuccessful();
+
+        $existing->refresh();
+        $expectedRelative = 'headlines/'.sha1($guid).'.jpg';
+
+        $this->assertSame('/storage/app/public/'.$expectedRelative, $existing->thumbnail_url);
+        Storage::disk('public')->assertExists($expectedRelative);
     }
 }
