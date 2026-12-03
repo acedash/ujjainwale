@@ -111,4 +111,21 @@ class WeatherServiceTest extends TestCase
             $this->assertSame('उज्जैन समाचार', $names[0]);
         }
     }
+
+    public function test_masthead_cached_categories_remain_valid_with_serializable_classes_disabled(): void
+    {
+        $category = Category::create([
+            'name' => 'उज्जैन समाचार',
+            'slug' => 'ujjain-news-cache-test',
+            'type' => 'news',
+        ]);
+
+        $serialized = serialize([$category->only(['id', 'name', 'slug'])]);
+        $unserialized = unserialize($serialized, ['allowed_classes' => false]);
+        $hydrated = Category::hydrate(is_array($unserialized) ? $unserialized : [])->toBase();
+
+        $this->assertCount(1, $hydrated);
+        $this->assertInstanceOf(Category::class, $hydrated->first());
+        $this->assertSame('उज्जैन समाचार', $hydrated->first()->name);
+    }
 }

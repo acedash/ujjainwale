@@ -15,8 +15,8 @@ class HomeController extends Controller
     public static function forgetCaches(): void
     {
         Cache::forget('home_ujjain_ids_v1');
-        Cache::forget('home_neighborhoods_v1');
-        Cache::forget('masthead_news_categories_v1');
+        Cache::forget('home_neighborhoods_v2');
+        Cache::forget('masthead_news_categories_v2');
     }
 
     public function index()
@@ -119,10 +119,19 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        // 4b. Neighborhoods
-        $neighborhoods = app()->runningUnitTests()
-            ? Neighborhood::orderBy('name')->get()
-            : Cache::remember('home_neighborhoods_v1', 600, fn () => Neighborhood::orderBy('name')->get());
+        // 4b. Neighborhoods (stored as plain scalar arrays because serializable_classes is false)
+        if (app()->runningUnitTests()) {
+            $neighborhoods = Neighborhood::orderBy('name')->get();
+        } else {
+            $cachedHoods = Cache::remember('home_neighborhoods_v2', 600, function (): array {
+                return Neighborhood::orderBy('name')
+                    ->get(['id', 'name', 'slug'])
+                    ->map(fn (Neighborhood $hood): array => $hood->only(['id', 'name', 'slug']))
+                    ->values()
+                    ->all();
+            });
+            $neighborhoods = Neighborhood::hydrate(is_array($cachedHoods) ? $cachedHoods : []);
+        }
 
         // 5. Admin-managed advertisements
         $advertisements = Advertisement::with('media')

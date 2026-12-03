@@ -33,9 +33,22 @@ class Masthead extends Component
     {
         $weatherService ??= app(WeatherService::class);
         $this->weather = $weatherService->getUjjainWeather();
-        $this->newsCategories = app()->runningUnitTests()
-            ? $this->resolveNewsCategories()
-            : Cache::remember('masthead_news_categories_v1', 600, fn () => $this->resolveNewsCategories());
+
+        if (app()->runningUnitTests()) {
+            $this->newsCategories = $this->resolveNewsCategories();
+
+            return;
+        }
+
+        // Store plain arrays in cache because config('cache.serializable_classes') is false
+        $cachedRows = Cache::remember('masthead_news_categories_v2', 600, function (): array {
+            return $this->resolveNewsCategories()
+                ->map(fn (Category $cat): array => $cat->only(['id', 'name', 'slug']))
+                ->values()
+                ->all();
+        });
+
+        $this->newsCategories = Category::hydrate(is_array($cachedRows) ? $cachedRows : [])->toBase();
     }
 
     /**
