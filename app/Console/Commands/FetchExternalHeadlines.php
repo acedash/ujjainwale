@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\HomeController;
 use App\Models\Category;
 use App\Models\ExternalHeadline;
 use App\Models\NewsSource;
@@ -62,6 +63,7 @@ class FetchExternalHeadlines extends Command
         }
 
         $this->info("Fetch complete. Added {$newCount} new headlines.");
+        HomeController::forgetCaches();
 
         return self::SUCCESS;
     }

@@ -8,9 +8,17 @@ use App\Models\Business;
 use App\Models\ExternalHeadline;
 use App\Models\Neighborhood;
 use App\Models\NewsSource;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
+    public static function forgetCaches(): void
+    {
+        Cache::forget('home_ujjain_ids_v1');
+        Cache::forget('home_neighborhoods_v1');
+        Cache::forget('masthead_news_categories_v1');
+    }
+
     public function index()
     {
         // 0. Reserve latest Ujjainwale FB / Facebook posts exclusively for the Ujjainwale FB section
@@ -72,15 +80,34 @@ class HomeController extends Controller
             $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray()
         )));
 
-        // 2. Breaking News (Strictly Ujjain-related news, never duplicating Hero items)
-        $breakingNews = ExternalHeadline::with(['categories', 'newsSource'])
+        // 2 & 4. Combined Ujjain-related news lookup (12 items split cleanly into Breaking News + Latest Ujjain Headlines)
+        $resolveUjjainIds = fn () => ExternalHeadline::query()
             ->ujjainRelated()
             ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
-            ->take(6)
-            ->get();
+            ->take(12)
+            ->pluck('id')
+            ->all();
 
-        $usedExternalIds = array_merge($usedExternalIds, $breakingNews->pluck('id')->toArray());
+        $latestHeadlineId = app()->runningUnitTests() ? 0 : (int) (ExternalHeadline::max('id') ?? 0);
+        $ujjainIds = app()->runningUnitTests()
+            ? $resolveUjjainIds()
+            : Cache::remember('home_ujjain_ids_v1:'.$latestHeadlineId.':'.md5(implode(',', $usedExternalIds)), 180, $resolveUjjainIds);
+
+        $ujjainPool = collect();
+        if ($ujjainIds !== []) {
+            $orderMap = array_flip($ujjainIds);
+            $ujjainPool = ExternalHeadline::with(['categories', 'newsSource'])
+                ->whereIn('id', $ujjainIds)
+                ->get()
+                ->sortBy(fn (ExternalHeadline $item): int => $orderMap[$item->id] ?? 999)
+                ->values();
+        }
+
+        $breakingNews = $ujjainPool->slice(0, 6)->values();
+        $latestHeadlines = $ujjainPool->slice(6, 6)->values();
+
+        $usedExternalIds = array_merge($usedExternalIds, $ujjainPool->pluck('id')->toArray());
 
         // 3. Yellow Pages / Local Businesses Showcase
         $featuredBusinesses = Business::with(['categories', 'neighborhoods', 'media'])
@@ -92,16 +119,10 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        // 4. Neighborhoods & Latest Ujjain Headlines (Strictly Ujjain-related news, never duplicating Hero or Breaking News)
-        $neighborhoods = Neighborhood::orderBy('name')->get();
-        $latestHeadlines = ExternalHeadline::with(['categories', 'newsSource'])
-            ->ujjainRelated()
-            ->whereNotIn('id', $usedExternalIds)
-            ->latest('published_at')
-            ->take(6)
-            ->get();
-
-        $usedExternalIds = array_merge($usedExternalIds, $latestHeadlines->pluck('id')->toArray());
+        // 4b. Neighborhoods
+        $neighborhoods = app()->runningUnitTests()
+            ? Neighborhood::orderBy('name')->get()
+            : Cache::remember('home_neighborhoods_v1', 600, fn () => Neighborhood::orderBy('name')->get());
 
         // 5. Admin-managed advertisements
         $advertisements = Advertisement::with('media')

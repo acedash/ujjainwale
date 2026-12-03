@@ -52,6 +52,19 @@ class WeatherService
     }
 
     /**
+     * Warm the weather cache proactively from background cron so web requests never block.
+     *
+     * @return array{temp: int, city: string, weather_code: int, is_day: int}
+     */
+    public function warmCache(): array
+    {
+        $weather = $this->fetchFromApi();
+        Cache::put('weather_ujjain_current', $weather, self::CACHE_TTL_SECONDS);
+
+        return $weather;
+    }
+
+    /**
      * Fetch current weather data from Open-Meteo API.
      *
      * @return array{temp: int, city: string, weather_code: int, is_day: int}
@@ -59,7 +72,7 @@ class WeatherService
     protected function fetchFromApi(): array
     {
         try {
-            $response = Http::timeout(3)->get('https://api.open-meteo.com/v1/forecast', [
+            $response = Http::connectTimeout(1)->timeout(1.5)->get('https://api.open-meteo.com/v1/forecast', [
                 'latitude' => self::UJJAIN_LAT,
                 'longitude' => self::UJJAIN_LON,
                 'current' => 'temperature_2m,weather_code,is_day',
@@ -73,18 +86,24 @@ class WeatherService
                 $code = (int) ($data['current']['weather_code'] ?? 0);
                 $isDay = (int) ($data['current']['is_day'] ?? 1);
 
-                return [
+                $result = [
                     'temp' => $temp,
                     'city' => 'Ujjain',
                     'weather_code' => $code,
                     'is_day' => $isDay,
                 ];
+
+                Cache::put('weather_ujjain_last_known', $result, 86400);
+
+                return $result;
             }
         } catch (Exception $e) {
             Log::warning('Open-Meteo API call failed: '.$e->getMessage());
         }
 
-        return $this->fallbackWeather();
+        $lastKnown = Cache::get('weather_ujjain_last_known');
+
+        return is_array($lastKnown) ? $lastKnown : $this->fallbackWeather();
     }
 
     /**

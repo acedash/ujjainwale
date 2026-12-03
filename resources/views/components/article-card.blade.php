@@ -1,3 +1,5 @@
+@props(['article', 'variant' => 'default', 'eager' => false])
+
 @php
     $isExternal = $article instanceof \App\Models\ExternalHeadline;
     $title = $article->title;
@@ -81,7 +83,8 @@
                 <img src="{{ $imageUrl }}" 
                      alt="{{ $title }}"
                      referrerpolicy="no-referrer"
-                     loading="eager"
+                     loading="{{ $eager ? 'eager' : 'lazy' }}"
+                     @if($eager) fetchpriority="high" @endif
                      onerror="this.onerror=null; this.src='{{ asset('images/ujjain-wale.jpeg') }}';"
                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
             @else

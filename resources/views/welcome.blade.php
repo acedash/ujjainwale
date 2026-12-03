@@ -53,7 +53,7 @@
                              x-transition:leave-end="opacity-0"
                              class="absolute inset-0 w-full h-full bg-slate-950 z-10"
                              style="display: {{ $index === 0 ? 'block' : 'none' }};">
-                            <x-article-card :article="$article" variant="hero-split" />
+                            <x-article-card :article="$article" variant="hero-split" :eager="$index === 0" />
                         </div>
                     @endforeach
                 </div>

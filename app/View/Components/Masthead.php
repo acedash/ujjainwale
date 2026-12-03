@@ -7,6 +7,7 @@ use App\Services\WeatherService;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\Component;
 
 class Masthead extends Component
@@ -32,7 +33,9 @@ class Masthead extends Component
     {
         $weatherService ??= app(WeatherService::class);
         $this->weather = $weatherService->getUjjainWeather();
-        $this->newsCategories = $this->resolveNewsCategories();
+        $this->newsCategories = app()->runningUnitTests()
+            ? $this->resolveNewsCategories()
+            : Cache::remember('masthead_news_categories_v1', 600, fn () => $this->resolveNewsCategories());
     }
 
     /**
