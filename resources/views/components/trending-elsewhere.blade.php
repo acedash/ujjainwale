@@ -28,7 +28,7 @@
                         </a>
                     </h3>
                     <p class="font-sans text-sm text-gray-500 mb-4 line-clamp-3">
-                        {{ $headline->original_snippet }}
+                        {{ Str::limit(strip_tags($headline->original_snippet), 150) }}
                     </p>
                     <div class="flex items-center gap-2">
                         @if($headline->newsSource->hasMedia('logo'))

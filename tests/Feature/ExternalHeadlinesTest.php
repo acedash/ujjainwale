@@ -157,6 +157,9 @@ class ExternalHeadlinesTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('उज्जैन में नई ट्रैफिक व्यवस्था शुरू');
+        $response->assertSee('पहला वाक्य उज्जैन के बारे में है।');
+        $response->assertDontSee('पांचवां वाक्य प्रमुख चौराहों के बारे में है।');
+        $response->assertSee('Read Full Story on bhasker');
         $response->assertSee('Read on bhasker');
         $response->assertSee('Live News');
         $response->assertSee('article-prose');

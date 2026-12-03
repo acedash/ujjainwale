@@ -192,33 +192,58 @@ class ExternalHeadline extends Model
     }
 
     /**
-     * Format aggregated snippet text into clean, readable HTML paragraphs.
+     * Build a short, copyright-safe fair-use excerpt (max 2 sentences / ~260 chars).
      */
-    public function getFormattedSnippetAttribute(): string
+    public function getBriefExcerptAttribute(): string
     {
-        $text = trim(strip_tags(str_replace(["\r\n", "\r"], "\n", (string) $this->original_snippet)));
+        $normalized = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $this->original_snippet)) ?? '');
 
-        if ($text === '') {
+        if ($normalized === '') {
             return '';
         }
 
-        if (str_contains($text, "\n")) {
-            $blocks = preg_split('/\n+/', $text) ?: [];
-            $paragraphs = array_filter(array_map(fn (string $b): string => trim($b), $blocks));
+        $sentences = preg_split('/(?<=[।.!?])\s+/u', $normalized) ?: [$normalized];
+        $excerpt = implode(' ', array_slice($sentences, 0, 2));
 
-            return implode("\n", array_map(fn (string $p): string => '<p>'.e($p).'</p>', $paragraphs));
+        if (mb_strlen($excerpt) > 260) {
+            return Str::limit($excerpt, 260, '...');
         }
 
-        // Break dense single-block news summaries into 3-4 sentence paragraphs for readability
-        $sentences = preg_split('/(?<=[।.!?])\s+/u', $text) ?: [$text];
-        if (count($sentences) >= 5) {
-            $chunks = array_chunk($sentences, 3);
-            $paragraphs = array_map(fn (array $chunk): string => implode(' ', $chunk), $chunks);
-
-            return implode("\n", array_map(fn (string $p): string => '<p>'.e($p).'</p>', $paragraphs));
+        if (count($sentences) > 2 && ! str_ends_with($excerpt, '...')) {
+            return rtrim($excerpt, '. ').'...';
         }
 
-        return '<p>'.e($text).'</p>';
+        return $excerpt;
+    }
+
+    /**
+     * Determine whether the full original snippet was shortened for fair-use display.
+     */
+    public function getIsSnippetTruncatedAttribute(): bool
+    {
+        $normalized = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $this->original_snippet)) ?? '');
+
+        if ($normalized === '') {
+            return false;
+        }
+
+        $sentences = preg_split('/(?<=[।.!?])\s+/u', $normalized) ?: [$normalized];
+
+        return count($sentences) > 2 || mb_strlen($normalized) > 260;
+    }
+
+    /**
+     * Format aggregated snippet text into clean, fair-use brief HTML.
+     */
+    public function getFormattedSnippetAttribute(): string
+    {
+        $excerpt = $this->brief_excerpt;
+
+        if ($excerpt === '') {
+            return '';
+        }
+
+        return '<p>'.e($excerpt).'</p>';
     }
 
     /**
@@ -226,7 +251,7 @@ class ExternalHeadline extends Model
      */
     public function getReadingTimeAttribute(): int
     {
-        $text = trim(strip_tags((string) ($this->ai_summary.' '.$this->original_snippet)));
+        $text = trim(strip_tags((string) ($this->ai_summary.' '.$this->brief_excerpt)));
         if ($text === '') {
             return 1;
         }

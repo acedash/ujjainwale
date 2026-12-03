@@ -10,7 +10,7 @@
     $date = $isExternal
         ? ($article->published_at ?? $article->fetched_at)?->format('M j, Y')
         : ($article->published_at?->format('M j, Y') ?? 'Draft');
-    $excerpt = $isExternal ? $article->original_snippet : Str::limit(strip_tags($article->body), 150);
+    $excerpt = $isExternal ? Str::limit(strip_tags($article->original_snippet), 140) : Str::limit(strip_tags($article->body), 150);
     $authorOrSource = $isExternal ? ($article->newsSource->name ?? 'News') : ($article->author->name ?? 'Editorial');
 
     $containerClass = ''; 

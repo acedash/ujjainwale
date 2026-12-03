@@ -164,6 +164,19 @@
                             <div class="article-prose max-w-none">
                                 {!! $headline->formatted_snippet !!}
                             </div>
+
+                            @if($headline->is_snippet_truncated)
+                                <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <p class="font-sans text-xs sm:text-sm text-gray-600 m-0 leading-relaxed">
+                                        <span class="font-bold text-ink">Brief Summary &middot; संक्षिप्त अंश:</span>
+                                        Full report is hosted directly on {{ $sourceName }}.
+                                    </p>
+                                    <a href="{{ $headline->source_url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 text-xs font-bold text-[#FE3813] hover:text-[#E02E0D] transition-colors">
+                                        <span>Read Full Story on {{ $sourceName }}</span>
+                                        <span>&#8599;</span>
+                                    </a>
+                                </div>
+                            @endif
                         @else
                             <p class="font-sans text-base text-gray-600 leading-relaxed">
                                 Full coverage of this report is published directly by {{ $sourceName }}. Click below to view the complete original article.

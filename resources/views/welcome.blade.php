@@ -755,7 +755,7 @@
                                 </h3>
                                 @if($headline->original_snippet)
                                     <p class="text-xs text-gray-600 line-clamp-2 font-light leading-relaxed mb-4">
-                                        {{ $headline->original_snippet }}
+                                        {{ Str::limit(strip_tags($headline->original_snippet), 140) }}
                                     </p>
                                 @endif
                             </div>
@@ -867,7 +867,7 @@
                                 @else
                                     @if($showSnippet)
                                         <p class="text-[13px] text-slate-600 font-sans leading-relaxed {{ $fbPost->thumbnail_url ? 'line-clamp-3' : 'line-clamp-5' }} mb-3">
-                                            {{ $fbSnippetTrimmed }}
+                                            {{ Str::limit($fbSnippetTrimmed, 200) }}
                                         </p>
                                     @endif
 

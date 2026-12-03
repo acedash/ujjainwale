@@ -72,7 +72,7 @@
                             </h3>
                             @if($headline->original_snippet)
                                 <p class="font-sans text-sm text-gray-500 mb-4 line-clamp-3 leading-relaxed">
-                                    {{ $headline->original_snippet }}
+                                    {{ Str::limit(strip_tags($headline->original_snippet), 150) }}
                                 </p>
                             @endif
                         </div>
