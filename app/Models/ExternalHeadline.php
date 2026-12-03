@@ -192,7 +192,7 @@ class ExternalHeadline extends Model
     }
 
     /**
-     * Build a short, copyright-safe fair-use excerpt (max 2 sentences / ~260 chars).
+     * Build a balanced, copyright-safe fair-use excerpt (up to 4 sentences / ~550 chars).
      */
     public function getBriefExcerptAttribute(): string
     {
@@ -203,14 +203,10 @@ class ExternalHeadline extends Model
         }
 
         $sentences = preg_split('/(?<=[।.!?])\s+/u', $normalized) ?: [$normalized];
-        $excerpt = implode(' ', array_slice($sentences, 0, 2));
+        $excerpt = implode(' ', array_slice($sentences, 0, 4));
 
-        if (mb_strlen($excerpt) > 260) {
-            return Str::limit($excerpt, 260, '...');
-        }
-
-        if (count($sentences) > 2 && ! str_ends_with($excerpt, '...')) {
-            return rtrim($excerpt, '. ').'...';
+        if (mb_strlen($excerpt) > 550) {
+            return Str::limit($excerpt, 550, '...');
         }
 
         return $excerpt;
@@ -229,11 +225,11 @@ class ExternalHeadline extends Model
 
         $sentences = preg_split('/(?<=[।.!?])\s+/u', $normalized) ?: [$normalized];
 
-        return count($sentences) > 2 || mb_strlen($normalized) > 260;
+        return count($sentences) > 4 || mb_strlen($normalized) > 550;
     }
 
     /**
-     * Format aggregated snippet text into clean, fair-use brief HTML.
+     * Format aggregated snippet text into clean, balanced fair-use paragraphs.
      */
     public function getFormattedSnippetAttribute(): string
     {
@@ -241,6 +237,14 @@ class ExternalHeadline extends Model
 
         if ($excerpt === '') {
             return '';
+        }
+
+        $sentences = preg_split('/(?<=[।.!?])\s+/u', $excerpt) ?: [$excerpt];
+        if (count($sentences) >= 3) {
+            $chunks = array_chunk($sentences, 2);
+            $paragraphs = array_map(fn (array $chunk): string => implode(' ', $chunk), $chunks);
+
+            return implode("\n", array_map(fn (string $p): string => '<p>'.e($p).'</p>', $paragraphs));
         }
 
         return '<p>'.e($excerpt).'</p>';
