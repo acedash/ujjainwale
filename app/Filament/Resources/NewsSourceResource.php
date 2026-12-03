@@ -127,11 +127,22 @@ class NewsSourceResource extends Resource
                     ->label('Fetch')
                     ->icon('heroicon-o-arrow-path')
                     ->color('info')
-                    ->action(function (): void {
-                        Artisan::call('app:fetch-headlines');
+                    ->action(function (NewsSource $record): void {
+                        Artisan::call('app:fetch-headlines', ['--source' => $record->id]);
+                        $output = trim(Artisan::output());
+
+                        if (preg_match('/Added\s+(\d+)\s+new headlines?/i', $output, $matches)) {
+                            $count = (int) $matches[1];
+                            $body = $count > 0
+                                ? "Added {$count} new headline(s) from {$record->name}."
+                                : "No new items found in {$record->name} yet (feed had no newer posts since last fetch).";
+                        } else {
+                            $body = "Completed fetch check for {$record->name}.";
+                        }
+
                         Notification::make()
-                            ->title('Feeds Fetched')
-                            ->body('Latest RSS and Facebook Page feeds have been imported.')
+                            ->title('Feed Checked')
+                            ->body($body)
                             ->success()
                             ->send();
                     }),

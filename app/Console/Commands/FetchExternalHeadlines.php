@@ -17,7 +17,7 @@ use SimplePie\SimplePie;
 
 class FetchExternalHeadlines extends Command
 {
-    protected $signature = 'app:fetch-headlines';
+    protected $signature = 'app:fetch-headlines {--source= : Optional NewsSource ID to fetch only one source}';
 
     /**
      * The console command aliases.
@@ -38,7 +38,10 @@ class FetchExternalHeadlines extends Command
      */
     public function handle(FacebookService $facebookService, HeadlineCategorizerService $categorizer): int
     {
-        $sources = NewsSource::where('active', true)->get();
+        $sourceId = $this->option('source');
+        $sources = NewsSource::where('active', true)
+            ->when($sourceId, fn ($q) => $q->where('id', $sourceId))
+            ->get();
 
         $this->info("Found {$sources->count()} active sources.");
         $newCount = 0;

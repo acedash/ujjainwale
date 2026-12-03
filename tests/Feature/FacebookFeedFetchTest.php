@@ -331,7 +331,9 @@ XML;
             $fbCdnUrl => Http::response('fake-jpeg-bytes', 200, ['Content-Type' => 'image/jpeg']),
         ]);
 
-        $this->artisan('app:fetch-headlines')->assertSuccessful();
+        $this->artisan('app:fetch-headlines', ['--source' => $fbSource->id])
+            ->expectsOutputToContain('Found 1 active sources.')
+            ->assertSuccessful();
 
         $existing->refresh();
         $expectedRelative = 'headlines/'.sha1($guid).'.jpg';
