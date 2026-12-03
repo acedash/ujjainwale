@@ -192,7 +192,7 @@ class ExternalHeadline extends Model
     }
 
     /**
-     * Build a balanced, copyright-safe fair-use excerpt (up to 4 sentences / ~550 chars).
+     * Build a generous, copyright-safe fair-use excerpt (up to 6 sentences / ~800 chars).
      */
     public function getBriefExcerptAttribute(): string
     {
@@ -203,10 +203,10 @@ class ExternalHeadline extends Model
         }
 
         $sentences = preg_split('/(?<=[।.!?])\s+/u', $normalized) ?: [$normalized];
-        $excerpt = implode(' ', array_slice($sentences, 0, 4));
+        $excerpt = implode(' ', array_slice($sentences, 0, 6));
 
-        if (mb_strlen($excerpt) > 550) {
-            return Str::limit($excerpt, 550, '...');
+        if (mb_strlen($excerpt) > 800) {
+            return Str::limit($excerpt, 800, '...');
         }
 
         return $excerpt;
@@ -225,7 +225,7 @@ class ExternalHeadline extends Model
 
         $sentences = preg_split('/(?<=[।.!?])\s+/u', $normalized) ?: [$normalized];
 
-        return count($sentences) > 4 || mb_strlen($normalized) > 550;
+        return count($sentences) > 6 || mb_strlen($normalized) > 800;
     }
 
     /**

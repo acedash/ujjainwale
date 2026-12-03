@@ -146,7 +146,7 @@ class ExternalHeadlinesTest extends TestCase
         $headline = ExternalHeadline::create([
             'news_source_id' => $source->id,
             'title' => 'उज्जैन में नई ट्रैफिक व्यवस्था शुरू',
-            'original_snippet' => 'पहला वाक्य उज्जैन के बारे में है। दूसरा वाक्य यातायात नियमों से जुड़ा है। तीसरा वाक्य पुलिस प्रशासन के बारे में है। चौथा वाक्य नागरिकों की सुविधा के लिए है। पांचवां वाक्य प्रमुख चौराहों के बारे में है।',
+            'original_snippet' => 'पहला वाक्य उज्जैन के बारे में है। दूसरा वाक्य यातायात नियमों से जुड़ा है। तीसरा वाक्य पुलिस प्रशासन के बारे में है। चौथा वाक्य नागरिकों की सुविधा के लिए है। पांचवां वाक्य प्रमुख चौराहों के बारे में है। छठा वाक्य पार्किंग व्यवस्था से जुड़ा है। सातवां वाक्य आगे के विस्तार के बारे में है।',
             'source_url' => 'https://example.com/bhasker-report',
             'guid' => 'test-guid-show-1',
             'published_at' => now(),
@@ -158,7 +158,8 @@ class ExternalHeadlinesTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('उज्जैन में नई ट्रैफिक व्यवस्था शुरू');
         $response->assertSee('पहला वाक्य उज्जैन के बारे में है।');
-        $response->assertDontSee('पांचवां वाक्य प्रमुख चौराहों के बारे में है।');
+        $response->assertSee('छठा वाक्य पार्किंग व्यवस्था से जुड़ा है।');
+        $response->assertDontSee('सातवां वाक्य आगे के विस्तार के बारे में है।');
         $response->assertSee('Read Full Story on bhasker');
         $response->assertSee('Read on bhasker');
         $response->assertSee('Live News');
