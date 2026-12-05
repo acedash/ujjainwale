@@ -70,14 +70,24 @@
                                 @endif
                             </div>
 
+                            @php
+                                $itemTitleClean = trim((string) $headline->title);
+                                $itemSnippetClean = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $headline->original_snippet)) ?? '');
+                                $itemPrefix = mb_substr($itemTitleClean, 0, min(18, mb_strlen($itemTitleClean)));
+                                $itemIsContinuation = $itemSnippetClean !== '' && $itemPrefix !== '' && str_starts_with($itemSnippetClean, $itemPrefix);
+                                $itemDisplayTitle = ($itemIsContinuation && mb_strlen($itemSnippetClean) <= 95) ? $itemSnippetClean : $itemTitleClean;
+                                $itemShowExcerpt = $itemSnippetClean !== ''
+                                    && $itemSnippetClean !== $itemDisplayTitle
+                                    && ! ($itemIsContinuation && mb_strlen($itemSnippetClean) <= 95);
+                            @endphp
                             <h3 class="font-display font-bold text-xl text-ink leading-snug mb-3 group-hover:text-amber-800 transition-colors">
                                 <a href="{{ route('external.show', $headline->id) }}">
-                                    {{ $headline->title }}
+                                    {{ $itemDisplayTitle }}
                                 </a>
                             </h3>
-                            @if($headline->original_snippet)
+                            @if($itemShowExcerpt)
                                 <p class="font-sans text-sm text-gray-500 mb-4 line-clamp-3 leading-relaxed">
-                                    {{ Str::limit(strip_tags($headline->original_snippet), 150) }}
+                                    {{ Str::limit($itemSnippetClean, 150) }}
                                 </p>
                             @endif
                         </div>
