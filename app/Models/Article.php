@@ -18,11 +18,13 @@ class Article extends Model implements HasMedia
 {
     use HasFactory, HasSlug, HasTags, InteractsWithMedia;
 
-    protected $fillable = ['author_id', 'title', 'slug', 'body', 'published_at', 'status', 'dek', 'meta_title', 'meta_description', 'is_featured'];
+    protected $fillable = ['author_id', 'title', 'slug', 'body', 'published_at', 'status', 'dek', 'meta_title', 'meta_description', 'is_featured', 'post_to_facebook', 'posted_to_facebook'];
 
     protected $casts = [
         'published_at' => 'datetime',
         'is_featured' => 'boolean',
+        'post_to_facebook' => 'boolean',
+        'posted_to_facebook' => 'boolean',
     ];
 
     public function scopePublished($query)
@@ -45,16 +47,13 @@ class Article extends Model implements HasMedia
         });
 
         static::saved(function ($article) {
-            // Check if it was just published and is set to post to facebook
             if (
                 $article->status === 'published' &&
                 $article->post_to_facebook &&
-                ! $article->posted_to_facebook
+                ! $article->posted_to_facebook &&
+                ($article->wasChanged('status') || $article->wasChanged('post_to_facebook') || $article->wasRecentlyCreated)
             ) {
-                // If the status just changed to published in this request, dispatch the job
-                if ($article->wasChanged('status') || $article->wasRecentlyCreated) {
-                    PostArticleToFacebook::dispatch($article);
-                }
+                PostArticleToFacebook::dispatchSync($article);
             }
         });
     }

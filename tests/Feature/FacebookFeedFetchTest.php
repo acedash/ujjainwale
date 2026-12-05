@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\SocialAccounts;
+use App\Filament\Resources\ArticleResource\Pages\EditArticle;
 use App\Filament\Resources\ExternalHeadlineResource\Pages\ManageExternalHeadlines;
+use App\Models\Article;
 use App\Models\Category;
 use App\Models\ExternalHeadline;
 use App\Models\NewsSource;
@@ -127,6 +129,8 @@ class FacebookFeedFetchTest extends TestCase
         config(['summarizer.provider' => 'fallback']);
 
         Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Editor', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Author', 'guard_name' => 'web']);
         $admin = User::factory()->create();
         $admin->assignRole('Admin');
 
@@ -375,6 +379,8 @@ XML;
     public function test_admin_can_embed_public_ujjainwale_group_post_and_render_on_homepage_and_detail(): void
     {
         Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Editor', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Author', 'guard_name' => 'web']);
         $admin = User::factory()->create();
         $admin->assignRole('Admin');
 
@@ -535,5 +541,98 @@ XML;
         $response->assertViewHas('heroItems', fn ($items) => $items->whereInstanceOf(ExternalHeadline::class)->pluck('id')->intersect($allFbIds)->isEmpty());
         $response->assertViewHas('breakingNews', fn ($items) => $items->pluck('id')->intersect($allFbIds)->isEmpty());
         $response->assertViewHas('latestHeadlines', fn ($items) => $items->pluck('id')->intersect($allFbIds)->isEmpty());
+    }
+
+    public function test_publishing_article_with_post_to_facebook_posts_to_all_configured_facebook_pages(): void
+    {
+        config([
+            'services.facebook.page_id' => 'env_page_111',
+            'services.facebook.page_access_token' => 'env_token_111',
+        ]);
+
+        NewsSource::factory()->create([
+            'name' => 'Secondary Page (Facebook)',
+            'source_type' => NewsSource::TYPE_FACEBOOK_PAGE,
+            'facebook_page_id' => 'source_page_222',
+            'facebook_page_token' => 'source_token_222',
+            'active' => true,
+        ]);
+
+        Http::fake([
+            'https://graph.facebook.com/v19.0/env_page_111/feed' => Http::response(['id' => 'env_page_111_1'], 200),
+            'https://graph.facebook.com/v19.0/source_page_222/feed' => Http::response(['id' => 'source_page_222_1'], 200),
+        ]);
+
+        $author = User::factory()->create();
+
+        $article = Article::create([
+            'author_id' => $author->id,
+            'title' => 'Ujjain Heritage Corridor Update',
+            'dek' => 'Major pedestrian plaza opens near Mahakal Lok.',
+            'body' => '<p>Full report content here.</p>',
+            'status' => 'published',
+            'post_to_facebook' => true,
+        ]);
+
+        $this->assertTrue($article->fresh()->posted_to_facebook);
+
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'env_page_111/feed')
+            && ($request->data()['access_token'] ?? null) === 'env_token_111');
+
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'source_page_222/feed')
+            && ($request->data()['access_token'] ?? null) === 'source_token_222');
+    }
+
+    public function test_edit_article_post_to_fb_action_auto_discovers_connected_social_account_page(): void
+    {
+        config([
+            'services.facebook.page_id' => null,
+            'services.facebook.page_access_token' => null,
+        ]);
+
+        Role::firstOrCreate(['name' => 'Admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Editor', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'Author', 'guard_name' => 'web']);
+        $admin = User::factory()->create();
+        $admin->assignRole('Admin');
+
+        SocialAccount::create([
+            'user_id' => $admin->id,
+            'provider' => 'facebook',
+            'provider_user_id' => 'fb_admin_99',
+            'access_token' => 'fb_user_token_99',
+        ]);
+
+        $article = Article::create([
+            'author_id' => $admin->id,
+            'title' => 'Shipra Cleanliness Drive Launches',
+            'dek' => 'Volunteers gather at Ramghat this morning.',
+            'body' => '<p>Cleanliness drive details.</p>',
+            'status' => 'published',
+            'post_to_facebook' => false,
+        ]);
+
+        Http::fake([
+            'https://graph.facebook.com/v19.0/me/accounts*' => Http::response([
+                'data' => [
+                    [
+                        'id' => 'discovered_page_777',
+                        'name' => 'Ujjain734 Official',
+                        'access_token' => 'discovered_token_777',
+                    ],
+                ],
+            ], 200),
+            'https://graph.facebook.com/v19.0/discovered_page_777/feed' => Http::response(['id' => 'discovered_page_777_10'], 200),
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(EditArticle::class, ['record' => $article->getRouteKey()])
+            ->callAction('share_to_facebook')
+            ->assertHasNoActionErrors();
+
+        $this->assertTrue($article->fresh()->posted_to_facebook);
+
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'discovered_page_777/feed')
+            && ($request->data()['access_token'] ?? null) === 'discovered_token_777');
     }
 }

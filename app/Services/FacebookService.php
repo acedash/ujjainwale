@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Article;
+use App\Models\NewsSource;
 use App\Models\SocialAccount;
 use Carbon\Carbon;
 use Exception;
@@ -15,48 +16,92 @@ class FacebookService
     private const GRAPH_BASE_URL = 'https://graph.facebook.com/v19.0';
 
     /**
-     * Post an article to Facebook.
+     * Post an article to all configured or connected Facebook Pages.
      */
     public function postArticle(Article $article): bool
     {
-        $pageId = config('services.facebook.page_id');
-
         $socialAccount = SocialAccount::where('provider', 'facebook')
             ->where('user_id', $article->author_id)
             ->first() ?? SocialAccount::where('provider', 'facebook')->first();
 
-        if (! $pageId || ! $socialAccount || ! $socialAccount->access_token) {
-            Log::error('Facebook posting failed: Missing Page ID or no Facebook account connected.');
+        $targets = $this->resolvePublishTargets($socialAccount);
+
+        if ($targets === []) {
+            Log::warning('Facebook posting failed: No configured Page ID, active Facebook Page source, or connected SocialAccount.');
 
             return false;
         }
 
-        $accessToken = $this->resolvePageAccessToken((string) $pageId) ?? $socialAccount->access_token;
+        $excerpt = trim((string) ($article->dek ?: Str::limit(strip_tags((string) $article->body), 220)));
+        $message = $excerpt !== '' ? trim($article->title."\n\n".$excerpt) : trim((string) $article->title);
+        $articleUrl = route('articles.show', $article->slug);
+        $postedCount = 0;
 
-        try {
-            $url = self::GRAPH_BASE_URL."/{$pageId}/feed";
-            $message = trim($article->title."\n\n".$article->dek);
-
-            $response = Http::timeout(10)->post($url, [
-                'message' => $message,
-                'link' => route('articles.show', $article->slug),
-                'access_token' => $accessToken,
-            ]);
-
-            if ($response->successful()) {
-                Log::info("Successfully posted article to Facebook: {$article->title}");
-
-                return true;
+        foreach ($targets as $pageId => $accessToken) {
+            if (empty($accessToken)) {
+                continue;
             }
 
-            Log::error('Facebook posting failed. Response: '.$response->body());
+            try {
+                $response = Http::timeout(10)->post(self::GRAPH_BASE_URL."/{$pageId}/feed", [
+                    'message' => $message,
+                    'link' => $articleUrl,
+                    'access_token' => $accessToken,
+                ]);
 
-            return false;
-        } catch (Exception $e) {
-            Log::error('Facebook posting failed with exception: '.$e->getMessage());
-
-            return false;
+                if ($response->successful()) {
+                    $postedCount++;
+                    Log::info("Successfully posted article '{$article->title}' to Facebook Page {$pageId}");
+                } else {
+                    Log::error("Facebook posting failed for Page {$pageId}: ".$response->body());
+                }
+            } catch (Exception $e) {
+                Log::error("Facebook posting failed for Page {$pageId} with exception: ".$e->getMessage());
+            }
         }
+
+        return $postedCount > 0;
+    }
+
+    /**
+     * Collect all active Facebook Pages (from NewsSource, .env config, and connected OAuth account).
+     *
+     * @return array<string, string> Map of page_id => page_access_token
+     */
+    protected function resolvePublishTargets(?SocialAccount $socialAccount): array
+    {
+        $targets = [];
+
+        $pageSources = NewsSource::where('source_type', NewsSource::TYPE_FACEBOOK_PAGE)
+            ->where('active', true)
+            ->whereNotNull('facebook_page_id')
+            ->get();
+
+        foreach ($pageSources as $source) {
+            $pageId = (string) $source->facebook_page_id;
+            $token = $this->resolvePageAccessToken($pageId, $source->facebook_page_token ?: null);
+            if ($pageId !== '' && filled($token)) {
+                $targets[$pageId] = (string) $token;
+            }
+        }
+
+        $configuredPageId = (string) config('services.facebook.page_id');
+        if ($configuredPageId !== '' && ! isset($targets[$configuredPageId])) {
+            $token = $this->resolvePageAccessToken($configuredPageId) ?? $socialAccount?->access_token;
+            if (filled($token)) {
+                $targets[$configuredPageId] = (string) $token;
+            }
+        }
+
+        if ($targets === [] && $socialAccount?->access_token) {
+            foreach ($this->getManagedPages($socialAccount) as $page) {
+                if (! empty($page['id']) && ! empty($page['access_token'])) {
+                    $targets[(string) $page['id']] = (string) $page['access_token'];
+                }
+            }
+        }
+
+        return $targets;
     }
 
     /**

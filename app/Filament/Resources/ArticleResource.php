@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ArticleResource\Pages;
 use App\Models\Article;
 use App\Services\ArticleCategorizerService;
+use App\Services\FacebookService;
 use Filament\Forms;
 use Filament\Forms\Components\SpatieTagsInput;
 use Filament\Forms\Form;
@@ -123,7 +124,11 @@ class ArticleResource extends Resource
                                 Forms\Components\Toggle::make('post_to_facebook')
                                     ->label('Post to Facebook Page')
                                     ->default(false)
-                                    ->helperText('If checked, this article will be posted to the official Facebook page when published.'),
+                                    ->helperText('Posts to your connected Facebook Page(s) from Settings → Social Accounts when published.'),
+                                Forms\Components\Placeholder::make('posted_to_facebook_status')
+                                    ->label('Facebook Status')
+                                    ->content('Already shared to Facebook')
+                                    ->visible(fn (?Article $record): bool => (bool) $record?->posted_to_facebook),
                                 Forms\Components\Toggle::make('is_featured')
                                     ->label('Featured Hero Article')
                                     ->helperText('If enabled, this article may be prioritized in the homepage hero section.'),
@@ -203,6 +208,10 @@ class ArticleResource extends Resource
                 Tables\Columns\ToggleColumn::make('is_featured')
                     ->label('Featured')
                     ->sortable(),
+                Tables\Columns\IconColumn::make('posted_to_facebook')
+                    ->label('FB')
+                    ->boolean()
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('published_at')
                     ->dateTime()
                     ->sortable(),
@@ -231,6 +240,14 @@ class ArticleResource extends Resource
                     ->label('Featured Only'),
             ])
             ->actions([
+                Tables\Actions\Action::make('share_to_facebook')
+                    ->label('Post to FB')
+                    ->icon('heroicon-o-share')
+                    ->color('info')
+                    ->visible(fn (Article $record): bool => $record->status === 'published')
+                    ->requiresConfirmation(fn (Article $record): bool => (bool) $record->posted_to_facebook)
+                    ->modalHeading('Re-post this article to Facebook?')
+                    ->action(fn (Article $record) => static::shareRecordToFacebook($record)),
                 Tables\Actions\Action::make('auto_categorize')
                     ->label('Categorize')
                     ->icon('heroicon-o-sparkles')
@@ -271,6 +288,42 @@ class ArticleResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function shareRecordToFacebook(Article $record): void
+    {
+        if ($record->status !== 'published') {
+            Notification::make()
+                ->title('Publish Required')
+                ->body('Set the article status to Publish before sharing to Facebook.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        $success = app(FacebookService::class)->postArticle($record);
+
+        if ($success) {
+            $record->forceFill([
+                'post_to_facebook' => true,
+                'posted_to_facebook' => true,
+            ])->saveQuietly();
+
+            Notification::make()
+                ->title('Posted to Facebook')
+                ->body('This article has been shared to your connected Facebook Page(s).')
+                ->success()
+                ->send();
+
+            return;
+        }
+
+        Notification::make()
+            ->title('Facebook Post Failed')
+            ->body('Connect a Facebook Page in Settings -> Social Accounts (with pages_manage_posts permission) or add an active Facebook Page under News Sources.')
+            ->danger()
+            ->send();
     }
 
     public static function getRelations(): array
