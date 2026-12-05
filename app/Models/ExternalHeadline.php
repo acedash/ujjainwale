@@ -51,6 +51,14 @@ class ExternalHeadline extends Model
     }
 
     /**
+     * Scope headlines to exclude Facebook Page and Facebook Group sources.
+     */
+    public function scopeExcludingFacebook(Builder $query): Builder
+    {
+        return $query->whereDoesntHave('newsSource', fn (Builder $q) => $q->facebookSources());
+    }
+
+    /**
      * Scope headlines to Ujjain-related news by category tag or city keywords.
      */
     public function scopeUjjainRelated(Builder $query): Builder

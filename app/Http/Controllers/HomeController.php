@@ -35,8 +35,9 @@ class HomeController extends Controller
 
         $usedExternalIds = $ujjainwaleFbHeadlines->pluck('id')->toArray();
 
-        // 1. Hero Carousel Items (Latest 4 live news + latest 2 /blog stories, sorted newest-first)
+        // 1. Hero Carousel Items (Latest 4 non-Facebook live news + latest 2 /blog stories, sorted newest-first)
         $latestExternal = ExternalHeadline::with(['categories', 'newsSource'])
+            ->excludingFacebook()
             ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
             ->take(4)
@@ -52,6 +53,7 @@ class HomeController extends Controller
 
         if ($heroPool->count() < 6) {
             $moreExternal = ExternalHeadline::with(['categories', 'newsSource'])
+                ->excludingFacebook()
                 ->whereNotIn('id', array_merge($usedExternalIds, $latestExternal->pluck('id')->toArray()))
                 ->latest('published_at')
                 ->take(6 - $heroPool->count())
@@ -80,8 +82,9 @@ class HomeController extends Controller
             $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray()
         )));
 
-        // 2 & 4. Combined Ujjain-related news lookup (12 items split cleanly into Breaking News + Latest Ujjain Headlines)
+        // 2 & 4. Combined Ujjain-related non-Facebook news lookup (12 items split cleanly into Breaking News + Latest Ujjain Headlines)
         $resolveUjjainIds = fn () => ExternalHeadline::query()
+            ->excludingFacebook()
             ->ujjainRelated()
             ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
@@ -92,7 +95,7 @@ class HomeController extends Controller
         $latestHeadlineId = app()->runningUnitTests() ? 0 : (int) (ExternalHeadline::max('id') ?? 0);
         $ujjainIds = app()->runningUnitTests()
             ? $resolveUjjainIds()
-            : Cache::remember('home_ujjain_ids_v1:'.$latestHeadlineId.':'.md5(implode(',', $usedExternalIds)), 180, $resolveUjjainIds);
+            : Cache::remember('home_ujjain_ids_v2:'.$latestHeadlineId.':'.md5(implode(',', $usedExternalIds)), 180, $resolveUjjainIds);
 
         $ujjainPool = collect();
         if ($ujjainIds !== []) {

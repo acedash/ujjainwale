@@ -490,4 +490,50 @@ XML;
             ->assertSee('Text Only UjjainWale Post')
             ->assertSee('images/ujjain-wale.jpeg', false);
     }
+
+    public function test_overflow_facebook_posts_never_spill_into_latest_ujjain_headlines_breaking_or_hero(): void
+    {
+        $ujjainCategory = Category::firstOrCreate(
+            ['slug' => 'ujjain-news'],
+            ['name' => 'उज्जैन समाचार', 'is_active' => true]
+        );
+
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $regularSource = NewsSource::factory()->create(['name' => 'bhasker']);
+
+        $allFbIds = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $post = ExternalHeadline::create([
+                'news_source_id' => $fbSource->id,
+                'title' => "उज्जैन Facebook Post #{$i}",
+                'original_snippet' => "उज्जैन शहर की पोस्ट #{$i}",
+                'source_url' => "https://www.facebook.com/groups/UjjainWale/posts/{$i}",
+                'guid' => "fb-overflow-{$i}",
+                'published_at' => now()->subMinutes($i),
+                'fetched_at' => now(),
+            ]);
+            $post->categories()->attach($ujjainCategory->id);
+            $allFbIds[] = $post->id;
+        }
+
+        for ($i = 1; $i <= 15; $i++) {
+            $news = ExternalHeadline::create([
+                'news_source_id' => $regularSource->id,
+                'title' => "उज्जैन समाचार मुख्य खबर #{$i}",
+                'source_url' => "https://example.com/news-{$i}",
+                'guid' => "regular-ujjain-{$i}",
+                'published_at' => now()->subMinutes(20 + $i),
+                'fetched_at' => now(),
+            ]);
+            $news->categories()->attach($ujjainCategory->id);
+        }
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertViewHas('ujjainwaleFbHeadlines', fn ($items) => $items->count() === 6);
+        $response->assertViewHas('heroItems', fn ($items) => $items->whereInstanceOf(ExternalHeadline::class)->pluck('id')->intersect($allFbIds)->isEmpty());
+        $response->assertViewHas('breakingNews', fn ($items) => $items->pluck('id')->intersect($allFbIds)->isEmpty());
+        $response->assertViewHas('latestHeadlines', fn ($items) => $items->pluck('id')->intersect($allFbIds)->isEmpty());
+    }
 }
