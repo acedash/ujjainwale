@@ -635,4 +635,76 @@ XML;
         Http::assertSent(fn ($request): bool => str_contains($request->url(), 'discovered_page_777/feed')
             && ($request->data()['access_token'] ?? null) === 'discovered_token_777');
     }
+
+    public function test_rss_fetch_extracts_and_displays_facebook_poster_name(): void
+    {
+        config(['summarizer.provider' => 'fallback']);
+
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $fbSource->update([
+            'feed_url' => 'https://rss.app/feeds/ujjainwale-author-test.xml',
+            'active' => true,
+        ]);
+
+        $existingHeadline = ExternalHeadline::create([
+            'news_source_id' => $fbSource->id,
+            'author_name' => null,
+            'title' => 'उज्जैन का एकमात्र कंपनी ऑथराइज्ड',
+            'original_snippet' => 'उज्जैन का एकमात्र कंपनी ऑथराइज्ड स्टोर',
+            'source_url' => 'https://www.facebook.com/groups/UjjainWale/posts/2222',
+            'guid' => 'existing-author-guid-2222',
+            'published_at' => now()->subMinute(),
+            'fetched_at' => now()->subMinute(),
+        ]);
+
+        $rssXml = <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>Ujjain Wale</title>
+    <item>
+      <guid>new-author-guid-1111</guid>
+      <title>House for sell 10*50</title>
+      <link>https://www.facebook.com/groups/UjjainWale/posts/1111</link>
+      <dc:creator><![CDATA[Nihal Binjwa]]></dc:creator>
+      <pubDate>Sat, 05 Dec 2026 04:19:25 GMT</pubDate>
+      <description><![CDATA[House for sell in Ujjain]]></description>
+    </item>
+    <item>
+      <guid>existing-author-guid-2222</guid>
+      <title>उज्जैन का एकमात्र कंपनी ऑथराइज्ड</title>
+      <link>https://www.facebook.com/groups/UjjainWale/posts/2222</link>
+      <dc:creator><![CDATA[Insaaf Patel]]></dc:creator>
+      <pubDate>Sat, 05 Dec 2026 04:18:25 GMT</pubDate>
+      <description><![CDATA[उज्जैन का एकमात्र कंपनी ऑथराइज्ड स्टोर]]></description>
+    </item>
+  </channel>
+</rss>
+XML;
+
+        Http::fake([
+            'https://rss.app/feeds/ujjainwale-author-test.xml' => Http::response($rssXml, 200, ['Content-Type' => 'application/xml']),
+        ]);
+
+        $this->artisan('app:fetch-headlines', ['--source' => $fbSource->id])->assertSuccessful();
+
+        $freshPost = ExternalHeadline::where('guid', 'new-author-guid-1111')->firstOrFail();
+        $existingHeadline->refresh();
+
+        $this->assertSame('Nihal Binjwa', $freshPost->author_name);
+        $this->assertSame('Insaaf Patel', $existingHeadline->author_name);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Nihal Binjwa')
+            ->assertSee('Insaaf Patel');
+
+        $this->get(route('external.index', ['source' => 'facebook']))
+            ->assertStatus(200)
+            ->assertSee('Nihal Binjwa');
+
+        $this->get(route('external.show', $freshPost))
+            ->assertStatus(200)
+            ->assertSee('Nihal Binjwa');
+    }
 }

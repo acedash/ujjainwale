@@ -833,7 +833,7 @@
                                                     <path d="M22.675 0H1.325C.593 0 0 .593 0 1.325v21.351C0 23.407.593 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.593 1.323-1.325V1.325C24 .593 23.407 0 22.675 0z"/>
                                                 </svg>
                                             </span>
-                                            <span>{{ $fbPost->newsSource?->name ?: 'Ujjainwale FB' }}</span>
+                                            <span>{{ $fbPost->author_name ?: ($fbPost->newsSource?->name ?: 'Ujjainwale FB') }}</span>
                                         </span>
                                         @if($fbTime)
                                             <span class="text-[11px] font-sans text-slate-400 whitespace-nowrap">{{ $fbTime }}</span>
@@ -888,11 +888,23 @@
 
                                 <!-- Card Content Body -->
                                 <div class="p-5 flex flex-col flex-1">
-                                    @if($fbPrimaryCat)
-                                        <div class="mb-2.5">
-                                            <span class="inline-block text-[10px] font-sans font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/70">
-                                                {{ str_replace('उज्जैन>', '', $fbPrimaryCat->name) }}
-                                            </span>
+                                    @if($fbPost->author_name || $fbPrimaryCat)
+                                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                                            @if($fbPost->author_name)
+                                                <div class="flex items-center gap-1.5 min-w-0">
+                                                    <span class="w-5 h-5 rounded-full bg-blue-50 border border-blue-200/80 text-[#1877F2] inline-flex items-center justify-center text-[10px] font-black uppercase shrink-0">
+                                                        {{ mb_substr($fbPost->author_name, 0, 1) }}
+                                                    </span>
+                                                    <span class="text-xs font-sans font-semibold text-slate-700 truncate">
+                                                        {{ $fbPost->author_name }}
+                                                    </span>
+                                                </div>
+                                            @endif
+                                            @if($fbPrimaryCat)
+                                                <span class="shrink-0 text-[10px] font-sans font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200/70">
+                                                    {{ str_replace('उज्जैन>', '', $fbPrimaryCat->name) }}
+                                                </span>
+                                            @endif
                                         </div>
                                     @endif
 

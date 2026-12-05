@@ -97,6 +97,7 @@ class FetchExternalHeadlines extends Command
             if (! $headline) {
                 $headline = ExternalHeadline::create([
                     'news_source_id' => $source->id,
+                    'author_name' => $post['author_name'] ?? null,
                     'title' => $post['title'],
                     'original_snippet' => $post['original_snippet'],
                     'ai_summary' => null,
@@ -107,8 +108,17 @@ class FetchExternalHeadlines extends Command
                     'fetched_at' => now(),
                 ]);
                 $added++;
-            } elseif ($cachedThumb && $cachedThumb !== $headline->thumbnail_url) {
-                $headline->update(['thumbnail_url' => $cachedThumb]);
+            } else {
+                $updates = [];
+                if ($cachedThumb && $cachedThumb !== $headline->thumbnail_url) {
+                    $updates['thumbnail_url'] = $cachedThumb;
+                }
+                if (empty($headline->author_name) && ! empty($post['author_name'])) {
+                    $updates['author_name'] = $post['author_name'];
+                }
+                if ($updates !== []) {
+                    $headline->update($updates);
+                }
             }
 
             if ($source->default_category_id) {
@@ -177,6 +187,13 @@ class FetchExternalHeadlines extends Command
                 $thumbnail = $enclosureUrl ? $this->decodeUrlEntities($enclosureUrl) : null;
             }
 
+            $authorName = trim((string) ($item->get_author()?->get_name() ?? ''));
+            if ($authorName === '') {
+                $creatorTags = $item->get_item_tags('http://purl.org/dc/elements/1.1/', 'creator');
+                $authorName = trim((string) ($creatorTags[0]['data'] ?? ''));
+            }
+            $authorName = $authorName !== '' ? html_entity_decode($authorName, ENT_QUOTES | ENT_HTML5, 'UTF-8') : null;
+
             $cachedThumb = $this->cacheFacebookImageIfNeeded($thumbnail ?: $headline?->thumbnail_url, $guid);
 
             if (! $headline) {
@@ -188,6 +205,7 @@ class FetchExternalHeadlines extends Command
 
                 $headline = ExternalHeadline::create([
                     'news_source_id' => $source->id,
+                    'author_name' => $authorName,
                     'title' => $title,
                     'original_snippet' => $snippet,
                     'ai_summary' => null,
@@ -198,8 +216,17 @@ class FetchExternalHeadlines extends Command
                     'fetched_at' => now(),
                 ]);
                 $added++;
-            } elseif ($cachedThumb && $cachedThumb !== $headline->thumbnail_url) {
-                $headline->update(['thumbnail_url' => $cachedThumb]);
+            } else {
+                $updates = [];
+                if ($cachedThumb && $cachedThumb !== $headline->thumbnail_url) {
+                    $updates['thumbnail_url'] = $cachedThumb;
+                }
+                if (empty($headline->author_name) && $authorName) {
+                    $updates['author_name'] = $authorName;
+                }
+                if ($updates !== []) {
+                    $headline->update($updates);
+                }
             }
 
             if ($source->default_category_id) {

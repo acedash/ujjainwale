@@ -92,8 +92,12 @@
                             @endif
                         </div>
 
-                        <div class="flex items-center justify-between pt-4 border-t border-gray-100 text-xs font-sans text-gray-400">
-                            <span>
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-100 text-xs font-sans text-gray-400 gap-2">
+                            <span class="truncate">
+                                @if($headline->author_name)
+                                    <span class="font-semibold text-gray-600">{{ $headline->author_name }}</span>
+                                    <span>&middot;</span>
+                                @endif
                                 {{ $headline->published_at ? $headline->published_at->diffForHumans() : $headline->fetched_at?->diffForHumans() }}
                             </span>
                             <a href="{{ route('external.show', $headline->id) }}" class="font-bold text-amber-800 hover:text-amber-900">

@@ -14,6 +14,7 @@ class ExternalHeadline extends Model
 
     protected $fillable = [
         'news_source_id',
+        'author_name',
         'title',
         'original_snippet',
         'ai_summary',

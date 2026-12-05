@@ -58,6 +58,10 @@ class ExternalHeadlineResource extends Resource
                     ->default(fn (): ?int => NewsSource::where('name', 'Ujjainwale FB')->value('id'))
                     ->searchable()
                     ->preload(),
+                Forms\Components\TextInput::make('author_name')
+                    ->label('Posted By / Author Name (Optional)')
+                    ->maxLength(255)
+                    ->placeholder('e.g. Nihal Binjwa'),
                 Forms\Components\DateTimePicker::make('published_at')
                     ->label('Published At')
                     ->default(fn () => now()),
@@ -115,6 +119,11 @@ class ExternalHeadlineResource extends Resource
                     ->searchable()
                     ->badge()
                     ->color('info'),
+                Tables\Columns\TextColumn::make('author_name')
+                    ->label('Posted By')
+                    ->searchable()
+                    ->placeholder('—')
+                    ->toggleable(),
                 Tables\Columns\TextColumn::make('categories.name')
                     ->label('Categories')
                     ->badge()

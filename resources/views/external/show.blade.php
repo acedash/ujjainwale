@@ -75,12 +75,16 @@
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-y border-gray-200/80">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full bg-slate-900 text-white font-bold text-sm flex items-center justify-center shadow-2xs shrink-0 uppercase">
-                                    {{ substr($sourceName, 0, 1) }}
+                                    {{ mb_substr($headline->author_name ?: $sourceName, 0, 1) }}
                                 </div>
                                 <div>
-                                    <div class="font-bold text-sm text-ink flex items-center gap-1.5">
-                                        <span>{{ $sourceName }}</span>
-                                        <span class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200/70">Reported</span>
+                                    <div class="font-bold text-sm text-ink flex items-center gap-1.5 flex-wrap">
+                                        <span>{{ $headline->author_name ?: $sourceName }}</span>
+                                        @if($headline->author_name)
+                                            <span class="text-[10px] font-bold text-[#1877F2] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/70">{{ $sourceName }}</span>
+                                        @else
+                                            <span class="text-[10px] font-bold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full border border-gray-200/70">Reported</span>
+                                        @endif
                                     </div>
                                     <div class="flex items-center gap-2 text-xs text-gray-500 font-medium">
                                         <span>{{ $publishedDate }}</span>

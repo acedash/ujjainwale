@@ -184,7 +184,7 @@ class FacebookService
     /**
      * Fetch recent feed posts from a Facebook Page via the Graph API.
      *
-     * @return array<int, array{guid: string, title: string, original_snippet: string, source_url: string, thumbnail_url: ?string, published_at: ?string}>
+     * @return array<int, array{guid: string, author_name: ?string, title: string, original_snippet: string, source_url: string, thumbnail_url: ?string, published_at: ?string}>
      */
     public function fetchPagePosts(string $pageId, ?string $explicitToken = null, int $limit = 20): array
     {
@@ -198,7 +198,7 @@ class FacebookService
 
         try {
             $response = Http::timeout(15)->get(self::GRAPH_BASE_URL."/{$pageId}/posts", [
-                'fields' => 'id,message,story,created_time,permalink_url,full_picture,attachments{media,title,description,url}',
+                'fields' => 'id,message,story,created_time,permalink_url,full_picture,from{name},attachments{media,title,description,url}',
                 'limit' => $limit,
                 'access_token' => $accessToken,
             ]);
@@ -240,8 +240,11 @@ class FacebookService
                     ? Carbon::parse($post['created_time'])->utc()->format('Y-m-d H:i:s')
                     : now()->format('Y-m-d H:i:s');
 
+                $authorName = trim((string) ($post['from']['name'] ?? ''));
+
                 $items[] = [
                     'guid' => 'fb_'.$post['id'],
+                    'author_name' => $authorName !== '' ? $authorName : null,
                     'title' => $title,
                     'original_snippet' => $snippet !== '' ? $snippet : $title,
                     'source_url' => (string) ($post['permalink_url'] ?? "https://www.facebook.com/{$post['id']}"),
