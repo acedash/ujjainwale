@@ -44,6 +44,19 @@ class ExternalHeadline extends Model
     }
 
     /**
+     * Determine whether this headline originated from a Facebook Page or Facebook Group.
+     */
+    public function isFacebookPost(): bool
+    {
+        $sourceName = strtolower((string) ($this->newsSource?->name ?? ''));
+
+        return $this->newsSource?->source_type === NewsSource::TYPE_FACEBOOK_PAGE
+            || str_contains($sourceName, 'ujjainwale')
+            || str_contains($sourceName, 'facebook')
+            || str_contains(strtolower((string) $this->source_url), 'facebook.com');
+    }
+
+    /**
      * Build a punctuation- and whitespace-insensitive deduplication key for a headline title.
      */
     public static function dedupeKey(?string $title): string

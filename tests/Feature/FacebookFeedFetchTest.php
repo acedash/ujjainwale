@@ -697,14 +697,17 @@ XML;
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('Nihal Binjwa')
-            ->assertSee('Insaaf Patel');
+            ->assertSee('Insaaf Patel')
+            ->assertSee('View the Post');
 
         $this->get(route('external.index', ['source' => 'facebook']))
             ->assertStatus(200)
-            ->assertSee('Nihal Binjwa');
+            ->assertSee('Nihal Binjwa')
+            ->assertSee('View the Post');
 
         $this->get(route('external.show', $freshPost))
             ->assertStatus(200)
-            ->assertSee('Nihal Binjwa');
+            ->assertSee('Nihal Binjwa')
+            ->assertSee('View the Post');
     }
 }
