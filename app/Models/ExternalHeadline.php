@@ -43,6 +43,17 @@ class ExternalHeadline extends Model
     }
 
     /**
+     * Build a punctuation- and whitespace-insensitive deduplication key for a headline title.
+     */
+    public static function dedupeKey(?string $title): string
+    {
+        $clean = mb_strtolower(trim((string) $title));
+        $clean = preg_replace('/[\s\p{P}\p{S}]+/u', '', $clean) ?? $clean;
+
+        return mb_substr($clean, 0, 60);
+    }
+
+    /**
      * Scope headlines belonging to Facebook Page or Facebook Group sources.
      */
     public function scopeFromFacebook(Builder $query): Builder

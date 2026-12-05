@@ -14,34 +14,64 @@ class HomeController extends Controller
 {
     public static function forgetCaches(): void
     {
-        Cache::forget('home_ujjain_ids_v1');
+        Cache::forget('home_ujjain_ids_v3');
         Cache::forget('home_neighborhoods_v2');
         Cache::forget('masthead_news_categories_v2');
     }
 
     public function index()
     {
+        $seenTitleKeys = [];
+        $takeUnique = function ($items, int $limit) use (&$seenTitleKeys) {
+            $selected = collect();
+
+            foreach ($items as $item) {
+                if ($selected->count() >= $limit) {
+                    break;
+                }
+
+                $key = ExternalHeadline::dedupeKey($item->title ?? '');
+                if ($key !== '' && isset($seenTitleKeys[$key])) {
+                    continue;
+                }
+
+                if ($key !== '') {
+                    $seenTitleKeys[$key] = true;
+                }
+
+                $selected->push($item);
+            }
+
+            return $selected->values();
+        };
+
         // 0. Reserve latest Ujjainwale FB / Facebook posts exclusively for the Ujjainwale FB section
         $ujjainwaleFbSource = NewsSource::facebookSources()
             ->where('active', true)
             ->orderByRaw("CASE WHEN name LIKE '%Ujjainwale%' THEN 0 ELSE 1 END, id ASC")
             ->first();
 
-        $ujjainwaleFbHeadlines = ExternalHeadline::with(['categories', 'newsSource'])
-            ->fromFacebook()
-            ->latest('published_at')
-            ->take(6)
-            ->get();
+        $ujjainwaleFbHeadlines = $takeUnique(
+            ExternalHeadline::with(['categories', 'newsSource'])
+                ->fromFacebook()
+                ->latest('published_at')
+                ->take(18)
+                ->get(),
+            6
+        );
 
         $usedExternalIds = $ujjainwaleFbHeadlines->pluck('id')->toArray();
 
         // 1. Hero Carousel Items (Latest 4 non-Facebook live news + latest 2 /blog stories, sorted newest-first)
-        $latestExternal = ExternalHeadline::with(['categories', 'newsSource'])
-            ->excludingFacebook()
-            ->whereNotIn('id', $usedExternalIds)
-            ->latest('published_at')
-            ->take(4)
-            ->get();
+        $latestExternal = $takeUnique(
+            ExternalHeadline::with(['categories', 'newsSource'])
+                ->excludingFacebook()
+                ->whereNotIn('id', $usedExternalIds)
+                ->latest('published_at')
+                ->take(16)
+                ->get(),
+            4
+        );
 
         $latestBlog = Article::published()
             ->with(['categories', 'author', 'media'])
@@ -52,12 +82,15 @@ class HomeController extends Controller
         $heroPool = $latestExternal->concat($latestBlog);
 
         if ($heroPool->count() < 6) {
-            $moreExternal = ExternalHeadline::with(['categories', 'newsSource'])
-                ->excludingFacebook()
-                ->whereNotIn('id', array_merge($usedExternalIds, $latestExternal->pluck('id')->toArray()))
-                ->latest('published_at')
-                ->take(6 - $heroPool->count())
-                ->get();
+            $moreExternal = $takeUnique(
+                ExternalHeadline::with(['categories', 'newsSource'])
+                    ->excludingFacebook()
+                    ->whereNotIn('id', array_merge($usedExternalIds, $latestExternal->pluck('id')->toArray()))
+                    ->latest('published_at')
+                    ->take(18)
+                    ->get(),
+                6 - $heroPool->count()
+            );
             $heroPool = $heroPool->concat($moreExternal);
         }
 
@@ -82,26 +115,50 @@ class HomeController extends Controller
             $heroItems->whereInstanceOf(ExternalHeadline::class)->pluck('id')->toArray()
         )));
 
-        // 2 & 4. Combined Ujjain-related non-Facebook news lookup (12 items split cleanly into Breaking News + Latest Ujjain Headlines)
+        // 2 & 4. Combined Ujjain-related non-Facebook news lookup (12 unique items split into Breaking News + Latest Ujjain Headlines)
         $resolveUjjainIds = fn () => ExternalHeadline::query()
             ->excludingFacebook()
             ->ujjainRelated()
             ->whereNotIn('id', $usedExternalIds)
             ->latest('published_at')
-            ->take(12)
-            ->pluck('id')
+            ->take(36)
+            ->get(['id', 'title'])
             ->all();
 
         $latestHeadlineId = app()->runningUnitTests() ? 0 : (int) (ExternalHeadline::max('id') ?? 0);
-        $ujjainIds = app()->runningUnitTests()
+        $ujjainRows = app()->runningUnitTests()
             ? $resolveUjjainIds()
-            : Cache::remember('home_ujjain_ids_v2:'.$latestHeadlineId.':'.md5(implode(',', $usedExternalIds)), 180, $resolveUjjainIds);
+            : Cache::remember('home_ujjain_ids_v3:'.$latestHeadlineId.':'.md5(implode(',', $usedExternalIds)), 180, function () use ($resolveUjjainIds): array {
+                return collect($resolveUjjainIds())
+                    ->map(fn ($row): array => ['id' => $row->id, 'title' => $row->title])
+                    ->all();
+            });
+
+        $uniqueUjjainIds = [];
+        foreach ($ujjainRows as $row) {
+            $rowId = is_array($row) ? $row['id'] : $row->id;
+            $rowTitle = is_array($row) ? $row['title'] : $row->title;
+            $key = ExternalHeadline::dedupeKey($rowTitle);
+
+            if ($key !== '' && isset($seenTitleKeys[$key])) {
+                continue;
+            }
+
+            if ($key !== '') {
+                $seenTitleKeys[$key] = true;
+            }
+
+            $uniqueUjjainIds[] = $rowId;
+            if (count($uniqueUjjainIds) >= 12) {
+                break;
+            }
+        }
 
         $ujjainPool = collect();
-        if ($ujjainIds !== []) {
-            $orderMap = array_flip($ujjainIds);
+        if ($uniqueUjjainIds !== []) {
+            $orderMap = array_flip($uniqueUjjainIds);
             $ujjainPool = ExternalHeadline::with(['categories', 'newsSource'])
-                ->whereIn('id', $ujjainIds)
+                ->whereIn('id', $uniqueUjjainIds)
                 ->get()
                 ->sortBy(fn (ExternalHeadline $item): int => $orderMap[$item->id] ?? 999)
                 ->values();

@@ -29,6 +29,7 @@ class NewsTicker extends Component
             ->sortByDesc(function ($item) {
                 return $item->published_at ?? $item->created_at;
             })
+            ->unique(fn ($item): string => ExternalHeadline::dedupeKey($item->title))
             ->take(10)
             ->values();
 

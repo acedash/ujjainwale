@@ -9,6 +9,7 @@ use App\Models\NewsSource;
 use App\Services\HeadlineCategorizerService;
 use App\Services\HeadlineSummarizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ExternalHeadlinesTest extends TestCase
@@ -288,5 +289,119 @@ class ExternalHeadlinesTest extends TestCase
         $storyIds = $response->viewData('stories')->pluck('id')->all();
         $this->assertCount(4, $storyIds);
         $this->assertEmpty(array_intersect($heroArticleIds, $storyIds));
+    }
+
+    public function test_homepage_deduplicates_repeated_titles_from_different_rows(): void
+    {
+        $source = NewsSource::factory()->create(['name' => 'bhasker']);
+
+        // 4 unique non-Ujjain items for Hero
+        for ($i = 1; $i <= 4; $i++) {
+            ExternalHeadline::create([
+                'news_source_id' => $source->id,
+                'title' => "Hero Story {$i}",
+                'source_url' => "https://example.com/hero-{$i}",
+                'guid' => "hero-dedup-{$i}",
+                'published_at' => now()->subMinutes($i),
+                'fetched_at' => now(),
+            ]);
+        }
+
+        // 2 published Blog stories so Hero fills with 4 Hero Stories + 2 Blog Stories
+        Article::factory()->count(2)->create([
+            'status' => 'published',
+            'published_at' => now()->subDays(1),
+        ]);
+
+        // Duplicate Ujjain headline stored twice under different GUIDs (e.g. Bhasker updated post)
+        $dupTitle = 'भस्म आरती में शामिल हुए केंद्रीय मंत्री एचडी कुमारस्वामी:महाकाल के किए दर्शन';
+        ExternalHeadline::create([
+            'news_source_id' => $source->id,
+            'title' => $dupTitle,
+            'source_url' => 'https://example.com/dup-1',
+            'guid' => 'dup-guid-1',
+            'published_at' => now()->subMinutes(10),
+            'fetched_at' => now(),
+        ]);
+        ExternalHeadline::create([
+            'news_source_id' => $source->id,
+            'title' => $dupTitle,
+            'source_url' => 'https://example.com/dup-2',
+            'guid' => 'dup-guid-2',
+            'published_at' => now()->subMinutes(11),
+            'fetched_at' => now(),
+        ]);
+
+        // 12 more distinct Ujjain headlines
+        for ($i = 1; $i <= 12; $i++) {
+            ExternalHeadline::create([
+                'news_source_id' => $source->id,
+                'title' => "उज्जैन अन्य ताजा खबर #{$i}",
+                'source_url' => "https://example.com/unique-{$i}",
+                'guid' => "unique-ujjain-{$i}",
+                'published_at' => now()->subMinutes(12 + $i),
+                'fetched_at' => now(),
+            ]);
+        }
+
+        $response = $this->get('/');
+        $response->assertStatus(200);
+
+        $allRenderedTitles = $response->viewData('breakingNews')
+            ->concat($response->viewData('latestHeadlines'))
+            ->pluck('title');
+
+        $this->assertSame(
+            1,
+            $allRenderedTitles->filter(fn (string $t): bool => $t === $dupTitle)->count()
+        );
+    }
+
+    public function test_fetch_headlines_skips_creating_duplicate_row_when_rss_guid_changes_for_same_title(): void
+    {
+        config(['summarizer.provider' => 'fallback']);
+
+        $source = NewsSource::factory()->create([
+            'name' => 'bhasker',
+            'source_type' => NewsSource::TYPE_RSS,
+            'feed_url' => 'https://example.com/bhasker-rss.xml',
+            'active' => true,
+        ]);
+
+        ExternalHeadline::create([
+            'news_source_id' => $source->id,
+            'title' => 'उज्जैन महाकाल भस्म आरती दर्शन अपडेट',
+            'source_url' => 'https://example.com/story-old',
+            'guid' => 'old-guid-1',
+            'published_at' => now()->subHour(),
+            'fetched_at' => now()->subHour(),
+        ]);
+
+        $rssXml = <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Bhasker</title>
+    <item>
+      <guid>brand-new-guid-2</guid>
+      <title>उज्जैन महाकाल भस्म आरती दर्शन अपडेट</title>
+      <link>https://example.com/story-updated</link>
+      <pubDate>Sat, 05 Dec 2026 08:00:00 +0000</pubDate>
+      <description><![CDATA[Updated copy]]></description>
+    </item>
+  </channel>
+</rss>
+XML;
+
+        Http::fake([
+            'https://example.com/bhasker-rss.xml' => Http::response($rssXml, 200, ['Content-Type' => 'application/xml']),
+        ]);
+
+        $this->artisan('app:fetch-headlines', ['--source' => $source->id])->assertSuccessful();
+
+        $this->assertSame(
+            1,
+            ExternalHeadline::where('title', 'उज्जैन महाकाल भस्म आरती दर्शन अपडेट')->count()
+        );
     }
 }

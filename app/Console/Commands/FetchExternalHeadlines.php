@@ -159,7 +159,13 @@ class FetchExternalHeadlines extends Command
                 $guid = hash('sha256', $guid);
             }
 
-            $headline = ExternalHeadline::where('guid', $guid)->first();
+            $title = trim((string) $item->get_title());
+            $permalink = $item->get_permalink();
+
+            $headline = ExternalHeadline::where('guid', $guid)
+                ->when($permalink, fn ($q) => $q->orWhere('source_url', $permalink))
+                ->when($title !== '', fn ($q) => $q->orWhere(fn ($sq) => $sq->where('news_source_id', $source->id)->where('title', $title)))
+                ->first();
 
             $rawContent = (string) ($item->get_content() ?: $item->get_description() ?: '');
             $thumbnail = null;
@@ -174,8 +180,7 @@ class FetchExternalHeadlines extends Command
             $cachedThumb = $this->cacheFacebookImageIfNeeded($thumbnail ?: $headline?->thumbnail_url, $guid);
 
             if (! $headline) {
-                $title = $item->get_title();
-                if (empty($title)) {
+                if ($title === '') {
                     continue;
                 }
 
@@ -186,7 +191,7 @@ class FetchExternalHeadlines extends Command
                     'title' => $title,
                     'original_snippet' => $snippet,
                     'ai_summary' => null,
-                    'source_url' => $item->get_permalink(),
+                    'source_url' => $permalink,
                     'thumbnail_url' => $cachedThumb,
                     'guid' => $guid,
                     'published_at' => $item->get_date('Y-m-d H:i:s'),
