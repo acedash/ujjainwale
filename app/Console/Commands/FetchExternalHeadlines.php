@@ -63,6 +63,7 @@ class FetchExternalHeadlines extends Command
         }
 
         $this->info("Fetch complete. Added {$newCount} new headlines.");
+        $this->repairPendingFacebookThumbnails();
         HomeController::forgetCaches();
 
         return self::SUCCESS;
@@ -162,11 +163,12 @@ class FetchExternalHeadlines extends Command
 
             $rawContent = (string) ($item->get_content() ?: $item->get_description() ?: '');
             $thumbnail = null;
-            if ($enclosure = $item->get_enclosure()) {
-                $thumbnail = $enclosure->get_link() ?: $enclosure->get_thumbnail();
+            if (preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawContent, $imgMatch)) {
+                $thumbnail = $this->decodeUrlEntities($imgMatch[1]);
             }
-            if (! $thumbnail && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', $rawContent, $imgMatch)) {
-                $thumbnail = html_entity_decode($imgMatch[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (! $thumbnail && ($enclosure = $item->get_enclosure())) {
+                $enclosureUrl = $enclosure->get_link() ?: $enclosure->get_thumbnail();
+                $thumbnail = $enclosureUrl ? $this->decodeUrlEntities($enclosureUrl) : null;
             }
 
             $cachedThumb = $this->cacheFacebookImageIfNeeded($thumbnail ?: $headline?->thumbnail_url, $guid);
@@ -222,6 +224,43 @@ class FetchExternalHeadlines extends Command
     }
 
     /**
+     * Repeatedly decode HTML entities in URLs (e.g. "&amp;amp;" -> "&") before fetching.
+     */
+    protected function decodeUrlEntities(string $url): string
+    {
+        $url = trim($url);
+
+        do {
+            $previous = $url;
+            $url = html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        } while ($url !== $previous);
+
+        return $url;
+    }
+
+    /**
+     * Backfill any older uncached Facebook CDN thumbnails already saved in the database.
+     */
+    protected function repairPendingFacebookThumbnails(): void
+    {
+        $pending = ExternalHeadline::query()
+            ->where(function ($q): void {
+                $q->where('thumbnail_url', 'like', '%fbcdn.net%')
+                    ->orWhere('thumbnail_url', 'like', '%fbsbx.com%');
+            })
+            ->latest('published_at')
+            ->take(25)
+            ->get();
+
+        foreach ($pending as $headline) {
+            $cached = $this->cacheFacebookImageIfNeeded($headline->thumbnail_url, (string) $headline->guid);
+            if ($cached && $cached !== $headline->thumbnail_url) {
+                $headline->update(['thumbnail_url' => $cached]);
+            }
+        }
+    }
+
+    /**
      * Download and locally cache Facebook CDN thumbnails so browser CORP headers never block them.
      */
     protected function cacheFacebookImageIfNeeded(?string $url, string $guid): ?string
@@ -229,6 +268,8 @@ class FetchExternalHeadlines extends Command
         if (empty($url) || str_starts_with($url, '/storage/')) {
             return $url;
         }
+
+        $url = $this->decodeUrlEntities($url);
 
         $host = (string) parse_url($url, PHP_URL_HOST);
         if (! preg_match('/(fbcdn\.net|fbsbx\.com|facebook\.com)$/i', $host)) {

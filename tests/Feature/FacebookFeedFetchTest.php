@@ -405,4 +405,89 @@ XML;
             ->assertStatus(200)
             ->assertSee('https://www.facebook.com/plugins/post.php?', false);
     }
+
+    public function test_fetch_headlines_decodes_html_entities_in_fb_cdn_urls_and_repairs_existing_rows(): void
+    {
+        config(['summarizer.provider' => 'fallback']);
+        Storage::fake('public');
+
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+        $fbSource->update([
+            'feed_url' => 'https://rss.app/feeds/ujjainwale-entities-test.xml',
+            'active' => true,
+        ]);
+
+        $decodedUrl = 'https://scontent.flko7-3.fna.fbcdn.net/v/photo-777.jpg?stp=dst-jpg_tt6&_nc_cat=103&oh=valid';
+        $doubleEncodedUrl = 'https://scontent.flko7-3.fna.fbcdn.net/v/photo-777.jpg?stp=dst-jpg_tt6&amp;amp;_nc_cat=103&amp;amp;oh=valid';
+        $existingGuid = 'old-broken-fb-guid-888';
+
+        $brokenRow = ExternalHeadline::create([
+            'news_source_id' => $fbSource->id,
+            'title' => 'Old Broken FB Thumb Row',
+            'source_url' => 'https://www.facebook.com/groups/UjjainWale/posts/888',
+            'thumbnail_url' => $doubleEncodedUrl,
+            'guid' => $existingGuid,
+            'published_at' => now(),
+            'fetched_at' => now(),
+        ]);
+
+        $newGuid = 'new-media-content-fb-guid-999';
+        $rssXml = <<<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>UjjainWale Facebook Group</title>
+    <item>
+      <guid>new-media-content-fb-guid-999</guid>
+      <title>Fresh FB Group Photo</title>
+      <link>https://www.facebook.com/groups/UjjainWale/posts/999</link>
+      <pubDate>Sat, 05 Dec 2026 04:19:25 GMT</pubDate>
+      <description><![CDATA[House for sell in Ujjain]]></description>
+      <media:content medium="image" url="https://scontent.flko7-3.fna.fbcdn.net/v/photo-777.jpg?stp=dst-jpg_tt6&amp;_nc_cat=103&amp;oh=valid" />
+    </item>
+  </channel>
+</rss>
+XML;
+
+        Http::fake([
+            'https://rss.app/feeds/ujjainwale-entities-test.xml' => Http::response($rssXml, 200, ['Content-Type' => 'application/xml']),
+            $decodedUrl => Http::response('fake-jpeg-bytes', 200, ['Content-Type' => 'image/jpeg']),
+        ]);
+
+        $this->artisan('app:fetch-headlines', ['--source' => $fbSource->id])->assertSuccessful();
+
+        $brokenRow->refresh();
+        $freshRow = ExternalHeadline::where('guid', $newGuid)->firstOrFail();
+
+        $this->assertSame('/storage/app/public/headlines/'.sha1($existingGuid).'.jpg', $brokenRow->thumbnail_url);
+        $this->assertSame('/storage/app/public/headlines/'.sha1($newGuid).'.jpg', $freshRow->thumbnail_url);
+        Storage::disk('public')->assertExists('headlines/'.sha1($existingGuid).'.jpg');
+        Storage::disk('public')->assertExists('headlines/'.sha1($newGuid).'.jpg');
+    }
+
+    public function test_imageless_facebook_posts_display_default_brand_image_cleanly(): void
+    {
+        $fbSource = NewsSource::where('name', 'Ujjainwale FB')->firstOrFail();
+
+        ExternalHeadline::create([
+            'news_source_id' => $fbSource->id,
+            'title' => 'Text Only UjjainWale Post',
+            'original_snippet' => 'मकान बिकाऊ है कीमत 26 लाख',
+            'source_url' => 'https://www.facebook.com/groups/UjjainWale/posts/1234',
+            'thumbnail_url' => null,
+            'guid' => 'text-only-fb-1234',
+            'published_at' => now(),
+            'fetched_at' => now(),
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Text Only UjjainWale Post')
+            ->assertSee('images/ujjain-wale.jpeg', false);
+
+        $this->get(route('external.index', ['source' => 'facebook']))
+            ->assertStatus(200)
+            ->assertSee('Text Only UjjainWale Post')
+            ->assertSee('images/ujjain-wale.jpeg', false);
+    }
 }

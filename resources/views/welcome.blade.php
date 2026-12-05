@@ -871,19 +871,24 @@
                                         </p>
                                     @endif
 
-                                    <!-- Embedded Photo Attachment (cleanly omitted if missing or blocked) -->
-                                    @if($fbPost->thumbnail_url)
-                                        <a href="{{ route('external.show', $fbPost) }}" data-fb-media class="block mt-auto pt-1">
-                                            <div class="aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100">
+                                    <!-- Embedded Photo Attachment (or crisp default brand visual when post has no photo) -->
+                                    <a href="{{ route('external.show', $fbPost) }}" data-fb-media class="block mt-auto pt-1">
+                                        <div class="aspect-[16/10] w-full overflow-hidden rounded-xl border border-slate-200/80 {{ $fbPost->thumbnail_url ? 'bg-slate-100' : 'bg-white' }}">
+                                            @if($fbPost->thumbnail_url)
                                                 <img src="{{ $fbPost->thumbnail_url }}"
                                                      alt="{{ $fbPost->title }}"
                                                      loading="lazy"
                                                      referrerpolicy="no-referrer"
-                                                     onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.closest('[data-fb-media]')?.remove(); }"
+                                                     onerror="if(this.src.includes('/storage/') && !this.src.includes('/storage/app/public/')){ this.src = this.src.replace('/storage/', '/storage/app/public/'); } else { this.onerror=null; this.className='w-full h-full object-contain p-6 bg-white'; this.src='{{ asset('images/ujjain-wale.jpeg') }}'; }"
                                                      class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500">
-                                            </div>
-                                        </a>
-                                    @endif
+                                            @else
+                                                <img src="{{ asset('images/ujjain-wale.jpeg') }}"
+                                                     alt="{{ $fbPost->title }}"
+                                                     loading="lazy"
+                                                     class="w-full h-full object-contain p-6 bg-white">
+                                            @endif
+                                        </div>
+                                    </a>
                                 @endif
                             </div>
 

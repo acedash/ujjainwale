@@ -29,7 +29,9 @@ class ExternalHeadlineController extends Controller
             ->whereIn('type', ['news', 'both'])
             ->whereNotIn('slug', ['makhapashhatha'])
             ->orderByRaw("slug = 'ujjain-news' DESC, name ASC")
-            ->get();
+            ->get()
+            ->unique('name')
+            ->values();
 
         return view('external.index', compact('headlines', 'categories'));
     }
